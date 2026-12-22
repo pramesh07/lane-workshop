@@ -8,28 +8,19 @@
 > them). B-numbering is the Coordinator's, not fixed by AC count. Invariant /
 > non-functional ACs are not RED→GREEN cycles — any are listed in their own section.
 
-## B-1 (tracer bullet): AC-1 [behavior]: `GET /api/tasks/export` returns 200, `text/csv; charset=utf-8`, as an attachment named `todo-board.csv`; the path is not read as a task id
-- Given:
-- When:
-- Then:
+## B-1 (tracer bullet): AC-1 + AC-4 [behavior]: empty board downloads as a header-only file
+- Given: no tasks
+- When: `GET /api/tasks/export`
+- Then: 200, `text/csv; charset=utf-8`, attachment `todo-board.csv`, body is the header row only
 
-## B-2: AC-2 [behavior]: the file has the header `Title, Description, Status, Created (UTC), Updated (UTC)` and one row per task; status reads as the column name, dates as `YYYY-MM-DD HH:MM:SS` in UTC, a missing description as an empty cell
-- Given:
-- When:
-- Then:
+## B-2: AC-2 [behavior]: one row per task with status names, UTC dates and empty cells for missing descriptions
+- Given: a task without a description, with timestamps in a non-UTC zone, and one task in each other status
+- When: `GET /api/tasks/export`
+- Then: one row each; status reads as the column name, dates as `YYYY-MM-DD HH:MM:SS` in UTC, the missing description is an empty cell
 
-## B-3: AC-3 [behavior]: rows are ordered To Do, In Progress, In Review, Done, then by position, ties oldest first
-- Given:
-- When:
-- Then:
+## B-3: AC-3 [behavior]: rows ordered by column, then position, ties oldest first
+- Given: tasks stored out of order, two of them sharing a status and position
+- When: `GET /api/tasks/export`
+- Then: rows run To Do, In Progress, In Review, Done, then ascending position, the older of the tie first
 
-## B-4: AC-4 [behavior]: with no tasks the file holds the header row only
-- Given:
-- When:
-- Then:
-
-## B-5: AC-5 [e2e]: requesting the endpoint on the running app downloads the board
-- Given:
-- When:
-- Then:
-
+## Smoke (no RED/GREEN cycle): AC-5 [e2e]: requesting the endpoint on the running app downloads the board
