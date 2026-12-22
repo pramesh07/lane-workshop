@@ -1,7 +1,7 @@
 ---
 approved_by: "Pramesh Karmacharya"
 approved_at: "2026-12-22"
-approved_sha256: "d5871cbe34b8013b8866ec2e4b791d59172d7ec584352a8a79ac61cf22f5901b"
+approved_sha256: "03cfa88a09f9697b86b05dda8f544b6a18579befa7ecfa9aa2d2c6e94d8f3232"
 ---
 # PRD 0001 — CSV export of the board
 > User stories + acceptance criteria + success metrics. Signed off by PM + SA + DS.
@@ -13,7 +13,7 @@ approved_sha256: "d5871cbe34b8013b8866ec2e4b791d59172d7ec584352a8a79ac61cf22f590
 ---
 
 ## Story S-0001.01 — Export the board to a CSV file
-As a board user I want to download every task as a CSV file so that I can report on and share progress.
+As a board user I want to downlghghoad every task as a CSV file so that I can report on and share progress.
 
 **Acceptance criteria:** (tag each: `behavior` | `invariant` | `non-functional` | `e2e`)
 - [ ] AC-1 [e2e] — Clicking the Export button in the board header downloads a file with a `.csv` name.
