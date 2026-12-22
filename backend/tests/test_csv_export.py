@@ -71,3 +71,28 @@ def test_each_task_is_one_row_with_readable_values(export):
         ["Check", "", "In Review", stamp, stamp],
         ["Ship", "", "Done", stamp, stamp],
     ]
+
+
+def test_rows_follow_column_then_position_then_age(export):
+    older = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    response = export(
+        [
+            task("done", status=TaskStatus.DONE),
+            task("review", status=TaskStatus.IN_REVIEW),
+            task("todo second", position=2.0),
+            task("progress", status=TaskStatus.IN_PROGRESS),
+            task("todo tie newer", position=1.5),
+            task("todo tie older", position=1.5, created=older),
+            task("todo first", position=0.5),
+        ]
+    )
+
+    assert [row[0] for row in rows(response)[1:]] == [
+        "todo first",
+        "todo tie older",
+        "todo tie newer",
+        "todo second",
+        "progress",
+        "review",
+        "done",
+    ]
