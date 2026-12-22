@@ -44,6 +44,13 @@ cp .env.example .env
 npm run dev
 ```
 
+## Run tests
+
+```bash
+cd backend && uv run pytest
+cd frontend && npm test
+```
+
 ## API
 
 | Method | Path                    | Description                    |
