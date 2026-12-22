@@ -16,6 +16,33 @@ Rules that never bend:
   app with CLI commands and record what you saw; nothing you write is meant to be run again. The
   e2e is written only after the Outcome is PASS (see "After a PASS" — its gate must be met).
 
+## This repo — the QA harness (wins over any generic path or command below)
+
+The **e2e folder** is `qa-automation/` (Playwright + TypeScript; its `README.md` has the setup).
+
+**Before exploring**
+- Base URL = `BASE_URL` in `qa-automation/.env`. The file is git-ignored, so a new task worktree
+  lacks it: copy the main checkout's `qa-automation/.env`, or `.env.example` if there is none.
+- The app at that URL serves the checkout it was started from, not this worktree. Before writing
+  **Explored-At**, check that checkout is on the integration branch at that commit; if it is not,
+  tell me and wait.
+- The board is shared real data: delete the tasks you created once the evidence is captured.
+- API cases call `http://localhost:8000`.
+
+**Writing the e2e (only after the gate in "After a PASS")**
+- Spec: `qa-automation/tests/<qa-slug>/tc-NN-<what>.spec.ts`.
+- Import `test` and `expect` from `../../fixtures/test`, never from `@playwright/test`.
+- Reuse and extend the page objects in `pages/`; no raw selectors in a spec when a page object
+  can hold them. Open the board with `boardPage.goto()`.
+- Titles of created tasks come from the `taskTitle` fixture. A case needing several tasks
+  extends that fixture so each one is unique and cleaned up.
+- A new setting goes in `config/env.ts` and `.env.example`; never hard-code a URL.
+- Run from `qa-automation/` (first time in a worktree: `npm ci && npx playwright install chromium`):
+  - `npm run typecheck`
+  - this test: `npx playwright test tests/<qa-slug>/tc-NN-<what>.spec.ts --reporter=list`
+  - whole suite: `npm test -- --reporter=list`
+- In `verification.md`, **Test:** is the `qa-automation/tests/…` path.
+
 ## Before you explore — has dev landed? (step 0, ALWAYS first)
 
 Read this QA feature's signed `TEST-PLAN.md`: its `**Answer:**` line and its `**Source PRD:**`

@@ -3,6 +3,18 @@ You are drafting the TEST PLAN of a `qa` feature — the QA track of an approved
 That is the point: these tests are a second check, derived from the requirements, so they
 catch what an AI that wrote both the code and its unit tests would agree with itself about.
 
+## This repo — the QA harness (wins over any generic example below)
+
+Fill **Environment** and **Risks** from these facts; do not ask me for them again.
+- **App** — base URL is `BASE_URL` in `qa-automation/.env` (Docker: `http://localhost:5174`;
+  `make run`: `http://localhost:5173`). Boot: `docker compose up`. API: `http://localhost:8000`.
+- **Browsers** — Chromium (the only project in `qa-automation/playwright.config.ts`).
+- **Test data** — each test creates its own tasks with unique titles and deletes them (the
+  `taskTitle` fixture).
+- **E2E folder** — `qa-automation/tests/<qa-slug>/`.
+- **Risk to weigh** — one board shared by every test and person, and tests run in parallel: task
+  counts, column order and empty columns can change under a test.
+
 **1. The start rule — check it first.** QA starts only from an approved source. In
 `lane state --json`, find `<SRC>` in `features[]` and its kind in `kinds[]` (each artifact step
 carries a `role`):

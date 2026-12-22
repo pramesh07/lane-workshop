@@ -7,6 +7,14 @@ the task's case. Number the story ids in step with the cases (S-<FEAT>.01 — TC
 S-<FEAT>.02 — TC-02, …) and never give two cases one id. Inside a case use `###` or bold lines,
 never `##`.
 
+**This repo** — there is one board with no accounts, shared by every test and person. So:
+- **Prerequisites** — the case creates the tasks it needs; never assume an empty board or column.
+- **Input Data** — task titles start with `qa-` and name the case (`qa-tc-01-buy-milk`); the e2e
+  adds a unique suffix.
+- **Expected Result** — about the case's own tasks. A count or an order is stated relative to
+  them ("the To Do count goes up by 1"), never as a board-wide number. A case that truly needs
+  an empty board is labelled `manual`; ask me first.
+
 **What to cover**
 - Derive every case from the PRD's acceptance criteria, `e2e`-tagged ones first. **References**
   names the source story and AC id it proves (e.g. S-0003.01 AC-2).
