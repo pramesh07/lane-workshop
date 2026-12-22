@@ -15,6 +15,14 @@ STATUS_NAMES = {
 }
 
 
+# Board order: columns left to right, then top to bottom, older first on a tie.
+_COLUMN = {status: index for index, status in enumerate(STATUS_NAMES)}
+
+
+def _board_order(task: Task) -> tuple[int, float, datetime]:
+    return (_COLUMN[task.status], task.position, task.created_at)
+
+
 def _utc(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -33,5 +41,5 @@ def to_csv(tasks: list[Task]) -> str:
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(HEADER)
-    writer.writerows(_row(task) for task in tasks)
+    writer.writerows(_row(task) for task in sorted(tasks, key=_board_order))
     return out.getvalue()
