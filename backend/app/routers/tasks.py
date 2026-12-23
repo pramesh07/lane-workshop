@@ -1,9 +1,10 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.csv_export import to_csv
 from app.database import get_db
 from app.schemas import TaskCreate, TaskMove, TaskOut, TaskUpdate
 
@@ -25,6 +26,16 @@ def list_tasks(db: Session = Depends(get_db)):
 @router.post("", response_model=TaskOut, status_code=201)
 def create_task(task_in: TaskCreate, db: Session = Depends(get_db)):
     return crud.create_task(db, task_in)
+
+
+# Declared before "/{task_id}" so that "export" is not read as a task id.
+@router.get("/export", response_class=Response)
+def export_tasks(db: Session = Depends(get_db)):
+    return Response(
+        content=to_csv(crud.get_tasks(db)),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="todo-board.csv"'},
+    )
 
 
 @router.get("/{task_id}", response_model=TaskOut)

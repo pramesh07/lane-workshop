@@ -56,6 +56,7 @@ cd frontend && npm test
 | Method | Path                    | Description                    |
 | ------ | ------------------------ | ------------------------------ |
 | GET    | `/api/tasks`             | List all tasks                 |
+| GET    | `/api/tasks/export`       | Download the board as CSV      |
 | POST   | `/api/tasks`              | Create a task                  |
 | GET    | `/api/tasks/{id}`         | Get a task                     |
 | PUT    | `/api/tasks/{id}`         | Update a task                  |
