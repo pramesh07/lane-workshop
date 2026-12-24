@@ -106,3 +106,20 @@ def test_file_has_byte_order_mark_crlf_rows_and_standard_quoting(export):
         b"\xef\xbb\xbfTitle,Description,Status,Created (UTC),Updated (UTC)\r\n"
         b'"Milk, eggs","Say ""hi""",To Do,' + stamp + b"," + stamp + b"\r\n"
     )
+
+
+@pytest.mark.parametrize("lead", ["=", "+", "-", "@", "\t", "\r"])
+def test_formula_leading_text_is_prefixed_in_the_file_only(export, lead):
+    value = f"{lead}1+1"
+    stored = [
+        task(value, description=value, position=1.0),
+        task("plain = text", description="a-b", position=2.0),
+    ]
+
+    response = export(stored)
+
+    assert [row[:2] for row in rows(response)[1:]] == [
+        [f"'{value}", f"'{value}"],
+        ["plain = text", "a-b"],
+    ]
+    assert (stored[0].title, stored[0].description) == (value, value)
