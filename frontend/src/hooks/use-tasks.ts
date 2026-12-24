@@ -13,6 +13,7 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
 
   const loadTasks = useCallback(async () => {
     try {
@@ -70,7 +71,12 @@ export function useTasks() {
   )
 
   const exportTasks = useCallback(async () => {
-    saveFile(await api.exportTasks(), "todo-board.csv")
+    setExporting(true)
+    try {
+      saveFile(await api.exportTasks(), "todo-board.csv")
+    } finally {
+      setExporting(false)
+    }
   }, [])
 
   /** Optimistically reposition a task in local state while a drag is in progress. */
@@ -108,6 +114,7 @@ export function useTasks() {
     tasks,
     loading,
     error,
+    exporting,
     createTask,
     updateTask,
     deleteTask,

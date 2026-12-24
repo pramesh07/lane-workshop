@@ -26,6 +26,7 @@ export function Board() {
     tasks,
     loading,
     error,
+    exporting,
     createTask,
     updateTask,
     deleteTask,
@@ -186,7 +187,7 @@ export function Board() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={exportTasks}>
+          <Button variant="outline" onClick={exportTasks} disabled={exporting}>
             <Download className="size-4" /> Export
           </Button>
           <Button onClick={() => openCreateDialog("todo")}>

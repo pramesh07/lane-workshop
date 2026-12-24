@@ -14,9 +14,9 @@
 - Then: a file named `todo-board.csv` is saved holding exactly the content the server returned
 
 ## B-2: AC-2 [behavior]: while an export is in progress the button cannot be pressed again
-- Given:
-- When:
-- Then:
+- Given: an export that has not finished yet
+- When: the user presses Export again
+- Then: no second export starts, and the button can be pressed again once the first one finishes
 
 ## B-3: AC-3 [behavior]: if the request fails, an error toast appears, no file is saved and the board is unchanged
 - Given:
