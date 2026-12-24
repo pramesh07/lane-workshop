@@ -4,6 +4,9 @@ export function saveFile(content: Blob, name: string): void {
   const link = document.createElement("a")
   link.href = url
   link.download = name
+  // Some browsers ignore a detached link, or cancel the download if the URL is gone at once.
+  document.body.appendChild(link)
   link.click()
-  URL.revokeObjectURL(url)
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
