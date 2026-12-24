@@ -96,3 +96,13 @@ def test_rows_follow_column_then_position_then_age(export):
         "review",
         "done",
     ]
+
+
+def test_file_has_byte_order_mark_crlf_rows_and_standard_quoting(export):
+    response = export([task("Milk, eggs", description='Say "hi"')])
+
+    stamp = b"2026-01-05 09:30:00"
+    assert response.content == (
+        b"\xef\xbb\xbfTitle,Description,Status,Created (UTC),Updated (UTC)\r\n"
+        b'"Milk, eggs","Say ""hi""",To Do,' + stamp + b"," + stamp + b"\r\n"
+    )
