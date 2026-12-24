@@ -13,6 +13,10 @@ STATUS_NAMES = {
     TaskStatus.IN_REVIEW: "In Review",
     TaskStatus.DONE: "Done",
 }
+# Spreadsheets need the mark to read the file as UTF-8.
+BYTE_ORDER_MARK = "\ufeff"
+# A spreadsheet may run text starting with one of these as a formula.
+_FORMULA_LEADS = ("=", "+", "-", "@", "\t", "\r")
 
 
 # Board order: columns left to right, then top to bottom, older first on a tie.
@@ -27,10 +31,14 @@ def _utc(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _as_text(value: str) -> str:
+    return f"'{value}" if value.startswith(_FORMULA_LEADS) else value
+
+
 def _row(task: Task) -> list[str]:
     return [
-        task.title,
-        task.description or "",
+        _as_text(task.title),
+        _as_text(task.description or ""),
         STATUS_NAMES[task.status],
         _utc(task.created_at),
         _utc(task.updated_at),
@@ -42,4 +50,4 @@ def to_csv(tasks: list[Task]) -> str:
     writer = csv.writer(out)
     writer.writerow(HEADER)
     writer.writerows(_row(task) for task in sorted(tasks, key=_board_order))
-    return out.getvalue()
+    return BYTE_ORDER_MARK + out.getvalue()
