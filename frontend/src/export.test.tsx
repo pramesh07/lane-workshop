@@ -90,4 +90,18 @@ describe("exporting the board", () => {
     expect(saved[0].name).toBe("todo-board.csv")
     expect(await saved[0].content.text()).toBe(body)
   })
+
+  test("cannot be pressed again while an export is in progress", async () => {
+    let finish: (res: Response) => void = () => {}
+    exportResponse = () => new Promise((resolve) => (finish = resolve))
+    await openBoard()
+
+    fireEvent.click(exportButton())
+    expect(exportButton().disabled).toBe(true)
+    fireEvent.click(exportButton())
+
+    finish(new Response(HEADER))
+    await waitFor(() => expect(exportButton().disabled).toBe(false))
+    expect(saved).toHaveLength(1)
+  })
 })
