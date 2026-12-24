@@ -104,4 +104,28 @@ describe("exporting the board", () => {
     await waitFor(() => expect(exportButton().disabled).toBe(false))
     expect(saved).toHaveLength(1)
   })
+
+  test.each([
+    {
+      failure: "the server answers with an error",
+      respond: () => Promise.resolve(Response.json({ detail: "Export broke" }, { status: 500 })),
+      message: "Export broke",
+    },
+    {
+      failure: "the server cannot be reached",
+      respond: () => Promise.reject(new TypeError("Network down")),
+      message: "Network down",
+    },
+  ])("shows an error and saves nothing when $failure", async ({ respond, message }) => {
+    tasks = [TASK]
+    exportResponse = respond
+    await openBoard()
+
+    fireEvent.click(exportButton())
+
+    expect(await screen.findByText(message)).toBeTruthy()
+    expect(saved).toHaveLength(0)
+    expect(screen.getByText(TASK.title)).toBeTruthy()
+    expect(exportButton().disabled).toBe(false)
+  })
 })
