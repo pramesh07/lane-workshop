@@ -128,4 +128,22 @@ describe("exporting the board", () => {
     expect(screen.getByText(TASK.title)).toBeTruthy()
     expect(exportButton().disabled).toBe(false)
   })
+
+  test("sends a single GET however often Export is pressed", async () => {
+    let finish: (res: Response) => void = () => {}
+    exportResponse = () => new Promise((resolve) => (finish = resolve))
+    await openBoard()
+
+    fireEvent.click(exportButton())
+    fireEvent.click(exportButton())
+
+    const exports = vi
+      .mocked(fetch)
+      .mock.calls.filter(([input]) => String(input).endsWith("/api/tasks/export"))
+    expect(exports).toHaveLength(1)
+    expect(exports[0][1]?.method ?? "GET").toBe("GET")
+
+    finish(new Response(HEADER))
+    await waitFor(() => expect(saved).toHaveLength(1))
+  })
 })
