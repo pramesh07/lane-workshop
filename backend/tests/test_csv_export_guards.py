@@ -18,3 +18,9 @@ def test_long_text_is_not_truncated(export):
     response = export([task("Long", description=description)])
 
     assert rows(response)[1][1] == description
+
+
+def test_line_breaks_in_title_and_non_english_description_read_back_as_stored(export):
+    response = export([task("first\nsecond", description="नमस्ते 日本語")])
+
+    assert rows(response)[1][:2] == ["first\nsecond", "नमस्ते 日本語"]
