@@ -19,9 +19,9 @@
 - Then: no second export starts, and the button can be pressed again once the first one finishes
 
 ## B-3: AC-3 [behavior]: if the request fails, an error toast appears, no file is saved and the board is unchanged
-- Given:
-- When:
-- Then:
+- Given: a board with a task, and an export request that fails (error status or network error)
+- When: the user presses Export
+- Then: an error toast appears, no file is saved, the task is still on the board and Export can be pressed again
 
 ## B-4: AC-4 [e2e]: a user clicks Export in the running app and gets the CSV file
 - Given:

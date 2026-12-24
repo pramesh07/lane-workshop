@@ -74,6 +74,8 @@ export function useTasks() {
     setExporting(true)
     try {
       saveFile(await api.exportTasks(), "todo-board.csv")
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to export tasks"))
     } finally {
       setExporting(false)
     }
