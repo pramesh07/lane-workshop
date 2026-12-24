@@ -1,0 +1,93 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+import App from "@/App"
+import type { Task } from "@/types"
+
+const HEADER = "Title,Description,Status,Created (UTC),Updated (UTC)\r\n"
+
+const TASK: Task = {
+  id: "1",
+  title: "Write report",
+  description: null,
+  status: "todo",
+  position: 1,
+  created_at: "2026-01-02T03:04:05Z",
+  updated_at: "2026-01-02T03:04:05Z",
+}
+
+interface SavedFile {
+  name: string
+  content: Blob
+}
+
+let saved: SavedFile[]
+let tasks: Task[]
+let exportResponse: () => Promise<Response>
+
+/** The network is faked: the task list, and whatever the test says the export returns. */
+function fakeFetch(input: RequestInfo | URL): Promise<Response> {
+  const { pathname } = new URL(String(input))
+  if (pathname === "/api/tasks") return Promise.resolve(Response.json(tasks))
+  if (pathname === "/api/tasks/export") return exportResponse()
+  return Promise.reject(new Error(`unexpected request: ${pathname}`))
+}
+
+beforeEach(() => {
+  saved = []
+  tasks = []
+  exportResponse = () => Promise.resolve(new Response(HEADER))
+
+  vi.stubGlobal("fetch", vi.fn(fakeFetch))
+  // jsdom has no matchMedia; the toaster asks it for the system theme.
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+
+  // The browser's download is faked: record what an <a download> click would save.
+  const blobs = new Map<string, Blob>()
+  URL.createObjectURL = (blob: Blob) => {
+    const url = `blob:fake/${blobs.size}`
+    blobs.set(url, blob)
+    return url
+  }
+  URL.revokeObjectURL = () => {}
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    const content = blobs.get(this.href)
+    if (content) saved.push({ name: this.download, content })
+  })
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+async function openBoard() {
+  render(<App />)
+  await waitFor(() => expect(screen.queryByText("Loading tasks…")).toBeNull())
+}
+
+const exportButton = () => screen.getByRole<HTMLButtonElement>("button", { name: /export/i })
+
+describe("exporting the board", () => {
+  test.each([
+    { board: "with tasks", boardTasks: [TASK], body: `${HEADER}Write report,,To Do,a,b\r\n` },
+    { board: "with no tasks", boardTasks: [], body: HEADER },
+  ])("saves todo-board.csv with the server's content, $board", async ({ boardTasks, body }) => {
+    tasks = boardTasks
+    exportResponse = () => Promise.resolve(new Response(body))
+    await openBoard()
+
+    fireEvent.click(exportButton())
+
+    await waitFor(() => expect(saved).toHaveLength(1))
+    expect(saved[0].name).toBe("todo-board.csv")
+    expect(await saved[0].content.text()).toBe(body)
+  })
+})
