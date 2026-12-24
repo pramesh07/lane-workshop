@@ -9,9 +9,9 @@
 > non-functional ACs are not RED→GREEN cycles — any are listed in their own section.
 
 ## B-1 (tracer bullet): AC-1 [behavior]: pressing Export in the board header saves a file named `todo-board.csv` with the content the server returned, also when the board is empty
-- Given:
-- When:
-- Then:
+- Given: the board is open, with tasks or with none
+- When: the user presses Export in the board header
+- Then: a file named `todo-board.csv` is saved holding exactly the content the server returned
 
 ## B-2: AC-2 [behavior]: while an export is in progress the button cannot be pressed again
 - Given:

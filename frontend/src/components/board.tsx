@@ -11,7 +11,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core"
-import { Plus, RefreshCw } from "lucide-react"
+import { Download, Plus, RefreshCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Column } from "@/components/column"
@@ -29,6 +29,7 @@ export function Board() {
     createTask,
     updateTask,
     deleteTask,
+    exportTasks,
     reorderLocal,
     persistMove,
     reload,
@@ -184,9 +185,14 @@ export function Board() {
             {tasks.length} task{tasks.length === 1 ? "" : "s"}
           </p>
         </div>
-        <Button onClick={() => openCreateDialog("todo")}>
-          <Plus className="size-4" /> New tasks
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={exportTasks}>
+            <Download className="size-4" /> Export
+          </Button>
+          <Button onClick={() => openCreateDialog("todo")}>
+            <Plus className="size-4" /> New tasks
+          </Button>
+        </div>
       </header>
 
       <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 py-4 sm:px-6">
