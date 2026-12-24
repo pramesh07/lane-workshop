@@ -9,28 +9,16 @@
 > non-functional ACs are not RED→GREEN cycles — any are listed in their own section.
 
 ## B-1 (tracer bullet): AC-1 [behavior]: the file is UTF-8 with a byte-order mark, CRLF row endings and RFC 4180 quoting
-- Given:
-- When:
-- Then:
+- Given: a stored task whose title has a comma and whose description has double quotes
+- When: the export endpoint is called
+- Then: the bytes start with the UTF-8 byte-order mark, every row ends in CRLF, and both values are quoted with inner quotes doubled
 
-## B-2: AC-2 [behavior]: commas, double quotes, line breaks and non-English text read back exactly as stored
-- Given:
-- When:
-- Then:
+## B-2: AC-3 [invariant]: a title or description beginning with `=`, `+`, `-`, `@`, tab or carriage return is prefixed with `'` in the file; the stored task is unchanged
+- Given: stored tasks whose title or description begins with each of those characters, and one ordinary task
+- When: the export endpoint is called
+- Then: each such value reads back with a leading `'`, other values are unchanged, and the task objects are not modified
 
-## B-3: AC-4 [behavior]: long text is not truncated
-- Given:
-- When:
-- Then:
-
-## B-4: AC-5 [e2e]: a file exported from the running app opens in Excel or Google Sheets with each value in its column and no formula run
-- Given:
-- When:
-- Then:
-
-## Invariants & non-functional ACs (NOT RED→GREEN cycles)
-> Not standalone behaviors to drive. An invariant usually holds as a property of a
-> behavior above (state which) or is locked by a guard test recorded off-ledger with
-> `lane red --regression`. Non-functional ACs are validated out-of-band (load test, etc.).
-- AC-3 [invariant]: a title or description beginning with `=`, `+`, `-`, `@`, tab or carriage return is prefixed with `'` in the file; the stored task is unchanged — coverage:
-
+## Guards and smoke check (NOT RED→GREEN cycles)
+- AC-2: commas, double quotes, line breaks and non-English text read back exactly as stored (`lane red --regression`)
+- AC-4: long text is not truncated (`lane red --regression`)
+- AC-5 [e2e]: a file exported from the running app opens in Excel or Google Sheets; result recorded in verification

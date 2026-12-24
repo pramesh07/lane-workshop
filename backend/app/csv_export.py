@@ -13,6 +13,8 @@ STATUS_NAMES = {
     TaskStatus.IN_REVIEW: "In Review",
     TaskStatus.DONE: "Done",
 }
+# Spreadsheets need the mark to read the file as UTF-8.
+BYTE_ORDER_MARK = "\ufeff"
 
 
 # Board order: columns left to right, then top to bottom, older first on a tie.
@@ -42,4 +44,4 @@ def to_csv(tasks: list[Task]) -> str:
     writer = csv.writer(out)
     writer.writerow(HEADER)
     writer.writerows(_row(task) for task in sorted(tasks, key=_board_order))
-    return out.getvalue()
+    return BYTE_ORDER_MARK + out.getvalue()
