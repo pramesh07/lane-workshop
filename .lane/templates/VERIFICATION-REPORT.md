@@ -15,7 +15,10 @@
 |----------|--------|---------|--------------------------|----------------------|----------------------|
 | B-1: ... | | | | | |
 
-**Critic checklist:** (checkboxes — `done` only enforces checkboxes; resolve each)
+**Critic checklist:** (whoever reviews settles EVERY line below before handing over — `done` refuses any open box)
+> Holds → tick it `[x]` and add the evidence (file, test or AC).
+> Does not apply to this task → remove the checkbox: rewrite the line as `- N/A: the item — why`.
+> Fails → leave it `[ ]` and record the finding above; the owner decides.
 - [ ] Mocks only at boundaries — no asserts on internal collaborators / call-counts
 - [ ] Each AC verified per its tag (behavior→interface · invariant→property · non-functional→harness)
 - [ ] Boundary contract asserted richly (args/content), not bare "was called"
