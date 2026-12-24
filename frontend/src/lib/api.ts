@@ -2,7 +2,7 @@ import type { Task, TaskCreateInput, TaskStatus, TaskUpdateInput } from "@/types
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...init,
@@ -13,6 +13,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(body?.detail ?? `Request failed with status ${res.status}`)
   }
 
+  return res
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await send(path, init)
+
   if (res.status === 204) {
     return undefined as T
   }
@@ -22,6 +28,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   listTasks: () => request<Task[]>("/api/tasks"),
+
+  exportTasks: async () => (await send("/api/tasks/export")).blob(),
 
   createTask: (input: TaskCreateInput) =>
     request<Task>("/api/tasks", {
