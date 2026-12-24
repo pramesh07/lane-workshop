@@ -44,11 +44,19 @@ cp .env.example .env
 npm run dev
 ```
 
+## Run tests
+
+```bash
+cd backend && uv run pytest
+cd frontend && npm test
+```
+
 ## API
 
 | Method | Path                    | Description                    |
 | ------ | ------------------------ | ------------------------------ |
 | GET    | `/api/tasks`             | List all tasks                 |
+| GET    | `/api/tasks/export`       | Download the board as CSV      |
 | POST   | `/api/tasks`              | Create a task                  |
 | GET    | `/api/tasks/{id}`         | Get a task                     |
 | PUT    | `/api/tasks/{id}`         | Update a task                  |

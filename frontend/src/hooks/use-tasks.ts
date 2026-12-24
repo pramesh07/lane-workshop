@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { api } from "@/lib/api"
+import { saveFile } from "@/lib/save-file"
 import type { Task, TaskCreateInput, TaskStatus, TaskUpdateInput } from "@/types"
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -12,6 +13,7 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
 
   const loadTasks = useCallback(async () => {
     try {
@@ -68,6 +70,17 @@ export function useTasks() {
     [tasks],
   )
 
+  const exportTasks = useCallback(async () => {
+    setExporting(true)
+    try {
+      saveFile(await api.exportTasks(), "todo-board.csv")
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to export tasks"))
+    } finally {
+      setExporting(false)
+    }
+  }, [])
+
   /** Optimistically reposition a task in local state while a drag is in progress. */
   const reorderLocal = useCallback((id: string, status: TaskStatus, index: number) => {
     setTasks((prev) => {
@@ -103,9 +116,11 @@ export function useTasks() {
     tasks,
     loading,
     error,
+    exporting,
     createTask,
     updateTask,
     deleteTask,
+    exportTasks,
     reorderLocal,
     persistMove,
     reload: loadTasks,
