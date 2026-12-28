@@ -62,3 +62,19 @@ def test_registering_stores_an_account_and_protects_the_password(client, db):
     assert not verify_password(password.strip(), ana.password_hash)
     # Otherwise a failed insert would print the hash into the logs.
     assert database.engine.hide_parameters
+
+
+def test_an_email_can_have_only_one_account(client, db):
+    first = register(client)
+    assert first.status_code == 201
+    password_hash = stored(db)[0].password_hash
+
+    for email in ["ana@example.com", "ANA@Example.com", "  ana@example.com "]:
+        response = register(client, name="Impostor", email=email, password="another password")
+        assert response.status_code == 409
+        assert response.json() == {"detail": "Email already registered"}
+
+    [user] = stored(db)
+    assert (user.name, user.password_hash) == ("Ana", password_hash)
+    # The refusals leave the session usable.
+    assert register(client, email="ben@example.com").status_code == 201
