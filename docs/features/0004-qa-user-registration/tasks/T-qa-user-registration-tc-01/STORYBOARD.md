@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "9fd06d32b323588b8dccb2ca365715fe23cc8c19f619a7c5ae2f8110a0759f26"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-01 — TC-01: Registering creates an account
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
