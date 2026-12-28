@@ -173,3 +173,14 @@ def test_letter_case_is_ignored_for_greek_sigma(client):
 
     assert register(client, email="οσ@example.com").status_code == 409
     assert register(client, email="ος@example.com").status_code == 409
+
+
+def test_unknown_extra_fields_are_ignored(client):
+    response = register(client, role="admin")
+    assert response.status_code == 201
+    assert "role" not in response.json()
+
+
+def test_password_letter_case_matters(client, db):
+    register(client, password="Correct Horse")
+    assert not verify_password("correct horse", stored(db)[0].password_hash)
