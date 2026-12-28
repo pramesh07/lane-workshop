@@ -78,3 +78,54 @@ def test_an_email_can_have_only_one_account(client, db):
     assert (user.name, user.password_hash) == ("Ana", password_hash)
     # The refusals leave the session usable.
     assert register(client, email="ben@example.com").status_code == 201
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("name", ""),
+        ("name", "   "),
+        ("name", "x" * 101),
+        ("name", "An\x00a"),
+        ("email", ""),
+        ("email", "ana"),
+        ("email", "ana@"),
+        ("email", "ana@example"),
+        ("email", "an a@example.com"),
+        ("email", "Ana <ana@example.com>"),
+        ("email", "ana@example.com\x00"),
+        ("password", ""),
+        ("password", "x" * 7),
+        ("password", "x" * 129),
+        *[(field, None) for field in VALID],
+    ],
+)
+def test_invalid_details_are_refused_and_nothing_is_stored(client, db, field, value):
+    response = register(client, **{field: value})
+
+    assert response.status_code == 422
+    assert [error["loc"] for error in response.json()["detail"]] == [["body", field]]
+    assert stored(db) == []
+
+
+@pytest.mark.parametrize("field", VALID)
+def test_missing_details_are_refused_and_nothing_is_stored(client, db, field):
+    response = client.post("/api/users", json={k: v for k, v in VALID.items() if k != field})
+
+    assert response.status_code == 422
+    assert [error["loc"] for error in response.json()["detail"]] == [["body", field]]
+    assert stored(db) == []
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("name", "x"),
+        ("name", "  " + "x" * 100 + "  "),
+        ("password", "x" * 8),
+        ("password", " " * 8),
+        ("password", "x" * 128),
+    ],
+)
+def test_details_exactly_on_the_limits_are_accepted(client, field, value):
+    assert register(client, **{field: value}).status_code == 201
