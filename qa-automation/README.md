@@ -31,4 +31,6 @@ The frontend, backend and database must already be running (`docker compose up`,
 - `fixtures/` – shared fixtures; import `test` and `expect` from here
 - `tests/` – specs (`*.spec.ts`)
 
-Tests run against a shared board with real data. Use the `taskTitle` fixture for anything a test creates, so it is removed afterwards.
+Tests that create accounts use the `mockApi` fixture. Playwright starts that API itself, on a new mock database, so [uv](https://docs.astral.sh/uv/) must be installed.
+
+Other tests run against a shared board with real data. Use the `taskTitle` fixture for anything a test creates, so it is removed afterwards.

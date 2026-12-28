@@ -14,4 +14,5 @@ function required(name: string): string {
 
 export const env = {
   baseUrl: required('BASE_URL'),
+  mockApiPort: Number(process.env.MOCK_API_PORT ?? 8100),
 }
