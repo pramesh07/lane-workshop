@@ -1,6 +1,7 @@
 import uuid
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Task, TaskStatus, User
@@ -59,6 +60,10 @@ def delete_task(db: Session, task: Task) -> None:
     db.commit()
 
 
+class EmailAlreadyRegistered(Exception):
+    pass
+
+
 def create_user(db: Session, user_in: UserCreate) -> User:
     user = User(
         name=user_in.name,
@@ -66,6 +71,12 @@ def create_user(db: Session, user_in: UserCreate) -> User:
         password_hash=hash_password(user_in.password),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Email is the only unique value a caller supplies. Relying on the database
+        # rather than looking first also covers two requests arriving together.
+        db.rollback()
+        raise EmailAlreadyRegistered from None
     db.refresh(user)
     return user

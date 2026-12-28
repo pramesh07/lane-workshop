@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -10,4 +10,7 @@ router = APIRouter(prefix="/api/users", tags=["users"])
 
 @router.post("", response_model=UserOut, status_code=201)
 def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
-    return crud.create_user(db, user_in)
+    try:
+        return crud.create_user(db, user_in)
+    except crud.EmailAlreadyRegistered:
+        raise HTTPException(status_code=409, detail="Email already registered")
