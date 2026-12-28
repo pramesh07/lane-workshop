@@ -1,10 +1,12 @@
 import uuid
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Task, TaskStatus
-from app.schemas import TaskCreate, TaskMove, TaskUpdate
+from app.models import Task, TaskStatus, User
+from app.passwords import hash_password
+from app.schemas import TaskCreate, TaskMove, TaskUpdate, UserCreate
 
 
 def get_tasks(db: Session) -> list[Task]:
@@ -56,3 +58,28 @@ def move_task(db: Session, task: Task, move_in: TaskMove) -> Task:
 def delete_task(db: Session, task: Task) -> None:
     db.delete(task)
     db.commit()
+
+
+class EmailAlreadyRegistered(Exception):
+    pass
+
+
+def create_user(db: Session, user_in: UserCreate) -> User:
+    # Skipping the conflict, rather than letting the insert fail, covers two requests
+    # arriving together and keeps the hash out of PostgreSQL's log of failed statements.
+    stmt = (
+        insert(User)
+        .values(
+            name=user_in.name,
+            email=user_in.email,
+            password_hash=hash_password(user_in.password),
+        )
+        .on_conflict_do_nothing(index_elements=[User.email])
+        .returning(User)
+    )
+    user = db.execute(stmt).scalar_one_or_none()
+    db.commit()
+    if user is None:
+        raise EmailAlreadyRegistered
+    db.refresh(user)
+    return user
