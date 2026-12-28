@@ -1,7 +1,7 @@
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -155,3 +155,13 @@ def test_refusals_never_repeat_what_was_submitted(client):
     # The tasks endpoints keep their usual replies.
     [error] = client.post("/api/tasks", json={"title": ""}).json()["detail"]
     assert error["input"] == ""
+
+
+def test_refusing_a_duplicate_causes_no_database_error(client, db):
+    # PostgreSQL logs a failed statement in full, which would include the password hash.
+    errors = []
+    event.listen(db.get_bind(), "handle_error", errors.append)
+    register(client)
+
+    assert register(client).status_code == 409
+    assert errors == []
