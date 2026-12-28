@@ -165,3 +165,11 @@ def test_refusing_a_duplicate_causes_no_database_error(client, db):
 
     assert register(client).status_code == 409
     assert errors == []
+
+
+def test_letter_case_is_ignored_for_greek_sigma(client):
+    # Sigma has two lower-case forms, and Python picks one by position in the word.
+    assert register(client, email="ΟΣ@example.com").status_code == 201
+
+    assert register(client, email="οσ@example.com").status_code == 409
+    assert register(client, email="ος@example.com").status_code == 409
