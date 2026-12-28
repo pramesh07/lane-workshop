@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "8b65679a3a15d99b15abfc8158ec5e745081840eb5263facd6513eec28ba0cfc"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-03 — TC-03: Letter case and spaces do not allow duplicates
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
