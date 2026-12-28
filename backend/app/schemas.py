@@ -44,7 +44,9 @@ def _valid_email(value: str) -> str:
     try:
         email = validate_email(value, check_deliverability=False).normalized
         # Greek sigma has two lower-case forms; use one so that case never matters.
-        return email.lower().replace("ς", "σ")
+        # Not in the domain, already lower case here, where they are different letters.
+        local, _, domain = email.rpartition("@")
+        return local.lower().replace("ς", "σ") + "@" + domain
     except EmailNotValidError:
         # The library's own message can quote parts of what was sent.
         raise ValueError("Enter a valid email address") from None

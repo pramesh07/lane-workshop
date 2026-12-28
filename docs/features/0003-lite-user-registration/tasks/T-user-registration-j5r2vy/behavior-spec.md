@@ -38,6 +38,11 @@
 - When: registering οσ@example.com or ος@example.com
 - Then: 409
 
+## B-7: AC-1 + AC-2 [behavior]: an email's domain is never changed to a different domain
+- Given: βόλος.com and βόλοσ.com, which are different domains
+- When: registering info@ at each of them
+- Then: both get 201, each returned with the domain that was sent
+
 ## Smoke (no RED/GREEN cycle): AC-7 [e2e]: registration on the running app with PostgreSQL, including two simultaneous requests
 
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
