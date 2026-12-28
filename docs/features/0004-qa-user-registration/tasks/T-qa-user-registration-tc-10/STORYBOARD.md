@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "97bb4a72386fc7b3a39b9d4bcb65e029350d8a99765ca2d2f1f092527e33d6f6"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-10 — TC-10: Corrected registration succeeds after a refusal
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
