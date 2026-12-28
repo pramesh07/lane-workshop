@@ -129,3 +129,29 @@ def test_missing_details_are_refused_and_nothing_is_stored(client, db, field):
 )
 def test_details_exactly_on_the_limits_are_accepted(client, field, value):
     assert register(client, **{field: value}).status_code == 201
+
+
+def test_refusals_never_repeat_what_was_submitted(client):
+    secret = "hunter2-secret"
+    refused = [
+        register(client, name="", password=secret),
+        register(client, email=f"{secret}!!", password=secret),
+        register(client, password=secret * 10),
+        register(client, password=[secret]),
+        client.post("/api/users", json={"password": secret}),
+        client.post("/api/users", json=[secret]),
+        client.post("/api/users", json=secret),
+        client.post("/api/users", content=f'{{"password": "{secret}"'),
+        client.post("/api/users", content=f'{{"password": "{secret}"}}', headers={"Content-Type": "text/plain"}),
+    ]
+
+    for response in refused:
+        assert response.status_code == 422
+        assert secret not in response.text
+        for error in response.json()["detail"]:
+            assert {"type", "loc", "msg"} <= set(error)
+            assert "input" not in error
+
+    # The tasks endpoints keep their usual replies.
+    [error] = client.post("/api/tasks", json={"title": ""}).json()["detail"]
+    assert error["input"] == ""
