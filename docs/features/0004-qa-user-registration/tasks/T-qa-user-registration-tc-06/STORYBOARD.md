@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "32d89c36a9301c01f6a98eff1a63f6a2c46dc49732c736d19b0dbe101141b1cd"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-06 — TC-06: Name length limits are enforced
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
