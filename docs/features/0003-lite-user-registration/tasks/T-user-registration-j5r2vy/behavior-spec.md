@@ -28,6 +28,11 @@
 - When: a registration containing a valid-looking password is refused for any field, or because the body is not an object
 - Then: 422 with type, loc and msg, and no submitted value anywhere in the reply
 
+## B-5: AC-5 [invariant]: refusing a duplicate causes no database error
+- Given: an account for ana@example.com
+- When: registering the same email again
+- Then: 409, and the database reports no error, so its server log has no failed statement containing the new hash
+
 ## Smoke (no RED/GREEN cycle): AC-7 [e2e]: registration on the running app with PostgreSQL, including two simultaneous requests
 
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
@@ -35,6 +40,6 @@
 > the test of the behavior above that creates it (state which), at that behavior's RED —
 > alone it would pass at RED. `lane red --regression` is only for one that held before
 > this task. Non-functional ACs are validated out-of-band (load test, etc.).
-- AC-5 [invariant]: the password and its hash appear in no reply and in no log — coverage: B-1, B-2 and B-4 tests; the engine hides statement parameters, asserted in B-1
+- AC-5 [invariant]: the password and its hash appear in no reply and in no log — coverage: B-1, B-4 and B-5 tests, and the smoke check of the PostgreSQL log; the engine hides statement parameters, asserted in B-1
 - AC-6 [invariant]: existing endpoints, including their 422 replies, are unchanged — coverage: B-4 test asserts a tasks 422 still has its usual shape
 

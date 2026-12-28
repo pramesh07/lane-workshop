@@ -1,7 +1,7 @@
 import uuid
 
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import Task, TaskStatus, User
@@ -65,18 +65,21 @@ class EmailAlreadyRegistered(Exception):
 
 
 def create_user(db: Session, user_in: UserCreate) -> User:
-    user = User(
-        name=user_in.name,
-        email=user_in.email,
-        password_hash=hash_password(user_in.password),
+    # Skipping the conflict, rather than letting the insert fail, covers two requests
+    # arriving together and keeps the hash out of PostgreSQL's log of failed statements.
+    stmt = (
+        insert(User)
+        .values(
+            name=user_in.name,
+            email=user_in.email,
+            password_hash=hash_password(user_in.password),
+        )
+        .on_conflict_do_nothing(index_elements=[User.email])
+        .returning(User)
     )
-    db.add(user)
-    try:
-        db.commit()
-    except IntegrityError:
-        # Email is the only unique value a caller supplies. Relying on the database
-        # rather than looking first also covers two requests arriving together.
-        db.rollback()
-        raise EmailAlreadyRegistered from None
+    user = db.execute(stmt).scalar_one_or_none()
+    db.commit()
+    if user is None:
+        raise EmailAlreadyRegistered
     db.refresh(user)
     return user
