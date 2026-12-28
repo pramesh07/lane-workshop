@@ -10,17 +10,15 @@ planned_behaviors: ""
 > Authored during planning, before any code. ★GATE where this kind signs the plan — run `lane` and read the step: at `approve-plan` a DEV/SA approves via `lane approve` BEFORE any code (lane writes the stamp). When `lane` says there is no plan gate on this kind, this document is drafted and never signed, and the approved spec is what bounds it. Resolve all ambiguities first either way.
 
 **Will build:** (mapped to each AC)
--
-**Approach:** high-level only — NOT implementation prescription
-**Boundaries & mocks:** (from the approved spec's Boundaries section) what's FAKED (network/external services, clock, randomness, filesystem) vs REAL. Each fake = an injected port. Boundaries non-empty ⇒ name the smoke AC that hits the real one in a realistic environment.
--
-**Behaviors (TDD order):** B-1 first (tracer bullet), then B-2, B-3 … ; include the `e2e` behavior
--
+- STORYBOARD.md for TC-10: Corrected registration succeeds after a refusal; after its stamp, one automated API test at `qa-automation/tests/user-registration/tc-10-*.spec.ts`.
+**Approach:** walk the frozen case once with `curl`, record it, then automate it from the case's Expected Result.
+**Boundaries & mocks:** the database is MOCKED, as the owner decided: the API runs with `DATABASE_URL` set to a new SQLite file. The API itself is REAL. PostgreSQL-only behaviour is not covered here; the smoke check of 0003 covered it.
+**Behaviors (TDD order):** none — a QA case has no TDD ledger.
 **PR will contain:**
--
+- The storyboard, the automated test and the QA report. No product code.
 **Open questions / ambiguities:** (MUST be resolved before execution)
--
-**Path:** L (lean, default) | R (rich)
-**Escalation signals hit (≥2 → R):** ambiguities≥3 · blast-radius≥3 · security · amendments≥2 · prior-fail · self-flag
-**If overriding R→L:** risk acknowledged here + SA co-signs Verification.
-- [ ] Refactor pass done (on green; tests unchanged) — before PR
+- None for exploring. Boot command: `uvicorn app.main:app --port 8120` from `backend/`, with `DATABASE_URL=sqlite:///<new file>`.
+**Path:** L (lean, default)
+**Escalation signals hit (≥2 → R):** none
+**If overriding R→L:** n/a
+- [x] Refactor pass done — not applicable to a QA case
