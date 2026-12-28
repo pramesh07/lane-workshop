@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "e9957702adb20632ad06ac19b7919cb115ac030ca846415f3f59808335b2eba1"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-09 — TC-09: Blank name is refused
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
