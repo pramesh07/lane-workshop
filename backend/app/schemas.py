@@ -2,7 +2,8 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from email_validator import EmailNotValidError, validate_email
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import TaskStatus
 
@@ -38,10 +39,27 @@ class TaskOut(TaskBase):
     updated_at: datetime
 
 
+def _valid_email(value: str) -> str:
+    # Not EmailStr: that also accepts "Ana <ana@example.com>".
+    try:
+        return validate_email(value, check_deliverability=False).normalized.lower()
+    except EmailNotValidError:
+        # The library's own message can quote parts of what was sent.
+        raise ValueError("Enter a valid email address") from None
+
+
 class UserCreate(BaseModel):
-    name: Annotated[str, StringConstraints(strip_whitespace=True)]
-    email: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True)]
-    password: str
+    # PostgreSQL text cannot hold a null character.
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00]*$"
+        ),
+    ]
+    email: Annotated[
+        str, StringConstraints(strip_whitespace=True), AfterValidator(_valid_email)
+    ]
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UserOut(BaseModel):
