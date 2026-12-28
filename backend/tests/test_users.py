@@ -184,3 +184,11 @@ def test_unknown_extra_fields_are_ignored(client):
 def test_password_letter_case_matters(client, db):
     register(client, password="Correct Horse")
     assert not verify_password("correct horse", stored(db)[0].password_hash)
+
+
+def test_the_domain_is_never_changed_to_a_different_one(client):
+    # In domain names the two forms of sigma are different letters.
+    for email in ["info@βόλος.com", "info@βόλοσ.com"]:
+        response = register(client, email=email)
+        assert response.status_code == 201
+        assert response.json()["email"] == email
