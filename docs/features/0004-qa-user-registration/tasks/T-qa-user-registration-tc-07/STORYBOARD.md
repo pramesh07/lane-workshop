@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "d1c65c7812703d86e4c5977bafe8201e55f89bc6183dc0d76f5f00c4eef438d4"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-07 — TC-07: Password length limits are enforced
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
