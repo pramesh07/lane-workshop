@@ -192,3 +192,10 @@ def test_the_domain_is_never_changed_to_a_different_one(client):
         response = register(client, email=email)
         assert response.status_code == 201
         assert response.json()["email"] == email
+
+
+@pytest.mark.parametrize("password", ["short-1", "long-1" * 30])
+def test_a_password_refused_for_its_length_is_not_repeated(client, password):
+    response = register(client, password=password)
+    assert response.status_code == 422
+    assert password not in response.text
