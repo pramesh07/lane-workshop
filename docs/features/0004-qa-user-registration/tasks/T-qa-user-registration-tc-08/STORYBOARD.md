@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "d910d843a57654337b4637133c30f7d45496227eb1080ce42a3978d64d3e953b"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-08 — TC-08: Refusals never repeat the password
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
