@@ -31,4 +31,4 @@ planned_behaviors: "4"
 **Path:** L (lean, default)
 **Escalation signals hit (≥2 → R):** security (1)
 **If overriding R→L:** n/a
-- [ ] Refactor pass done (on green; tests unchanged) — before PR
+- [x] Refactor pass done (nothing needed changing) (on green; tests unchanged) — before PR
