@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import TaskStatus
 
@@ -35,3 +36,18 @@ class TaskOut(TaskBase):
     position: float
     created_at: datetime
     updated_at: datetime
+
+
+class UserCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True)]
+    email: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True)]
+    password: str
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    email: str
+    created_at: datetime

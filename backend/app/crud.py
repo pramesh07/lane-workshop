@@ -3,8 +3,9 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Task, TaskStatus
-from app.schemas import TaskCreate, TaskMove, TaskUpdate
+from app.models import Task, TaskStatus, User
+from app.passwords import hash_password
+from app.schemas import TaskCreate, TaskMove, TaskUpdate, UserCreate
 
 
 def get_tasks(db: Session) -> list[Task]:
@@ -56,3 +57,15 @@ def move_task(db: Session, task: Task, move_in: TaskMove) -> Task:
 def delete_task(db: Session, task: Task) -> None:
     db.delete(task)
     db.commit()
+
+
+def create_user(db: Session, user_in: UserCreate) -> User:
+    user = User(
+        name=user_in.name,
+        email=user_in.email,
+        password_hash=hash_password(user_in.password),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user

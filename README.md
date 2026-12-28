@@ -62,3 +62,4 @@ cd frontend && npm test
 | PUT    | `/api/tasks/{id}`         | Update a task                  |
 | PATCH  | `/api/tasks/{id}/move`    | Move a task (status + position) |
 | DELETE | `/api/tasks/{id}`         | Delete a task                  |
+| POST   | `/api/users`              | Register an account            |

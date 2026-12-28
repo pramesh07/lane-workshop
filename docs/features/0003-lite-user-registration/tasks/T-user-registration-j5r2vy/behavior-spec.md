@@ -9,35 +9,32 @@
 > non-functional ACs are not RED→GREEN cycles — any are listed in their own section.
 
 ## B-1 (tracer bullet): AC-1 [behavior]: registering returns 201 with exactly `id`, `name`, `email`, `created_at`; name and email are trimmed and email is lower-cased; the stored password is a salted slow hash of the whole password exactly as sent
-- Given:
-- When:
-- Then:
+- Given: no accounts
+- When: `POST /api/users` with a padded, mixed-case name and email and a 128-character password with spaces
+- Then: 201 with exactly id, name, email, created_at; trimmed and lower-cased values are returned and stored; the stored hash is not the password, differs for a second user with the same password, and matches only the full original
 
 ## B-2: AC-2 [behavior]: an email that already has an account, in any letter case or with surrounding spaces, gets 409 `Email already registered`, also when the conflict only appears at save time; the first account is unchanged
-- Given:
-- When:
-- Then:
+- Given: an account for ana@example.com
+- When: registering the same email exactly, in another case, or padded with spaces
+- Then: 409 `Email already registered` without password or hash; still one account, unchanged; a new email then still registers
 
 ## B-3: AC-3 [behavior]: a missing or invalid name, email or password gets 422 naming the field, and nothing is stored
-- Given:
-- When:
-- Then:
+- Given: no accounts
+- When: registering with each field missing, or out of its limits, or a malformed email
+- Then: 422 whose `loc` names the field, nothing stored; values exactly on the limits get 201
 
 ## B-4: AC-4 [behavior]: no 422 reply repeats submitted values, including the password
-- Given:
-- When:
-- Then:
+- Given: no accounts
+- When: a registration containing a valid-looking password is refused for any field, or because the body is not an object
+- Then: 422 with type, loc and msg, and no submitted value anywhere in the reply
 
-## B-5: AC-7 [e2e]: on the running app with PostgreSQL, registering works, the stored password is unreadable, the same email in another case is refused, and two simultaneous registrations give one 201 and one 409
-- Given:
-- When:
-- Then:
+## Smoke (no RED/GREEN cycle): AC-7 [e2e]: registration on the running app with PostgreSQL, including two simultaneous requests
 
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
 > Not standalone behaviors to drive. An invariant this task introduces is asserted in
 > the test of the behavior above that creates it (state which), at that behavior's RED —
 > alone it would pass at RED. `lane red --regression` is only for one that held before
 > this task. Non-functional ACs are validated out-of-band (load test, etc.).
-- AC-5 [invariant]: the password and its hash appear in no reply and in no log — coverage:
-- AC-6 [invariant]: existing endpoints, including their 422 replies, are unchanged — coverage:
+- AC-5 [invariant]: the password and its hash appear in no reply and in no log — coverage: B-1, B-2 and B-4 tests; the engine hides statement parameters, asserted in B-1
+- AC-6 [invariant]: existing endpoints, including their 422 replies, are unchanged — coverage: B-4 test asserts a tasks 422 still has its usual shape
 
