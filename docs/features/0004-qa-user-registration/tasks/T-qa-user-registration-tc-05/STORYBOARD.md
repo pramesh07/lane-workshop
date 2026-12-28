@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "4ae401093de9df431bea3042f83dad04fc5399ff02a59d81221d5fd7360efe53"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-05 — TC-05: Invalid email is refused
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
