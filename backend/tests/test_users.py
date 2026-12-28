@@ -1,0 +1,64 @@
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app import database
+from app.models import User
+from app.passwords import verify_password
+from app.routers import tasks, users
+
+VALID = {"name": "Ana", "email": "ana@example.com", "password": "correct horse"}
+
+
+@pytest.fixture
+def db():
+    """An in-memory database, so the unique rule really runs without PostgreSQL."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    User.__table__.create(engine)
+    with Session(engine) as session:
+        yield session
+
+
+@pytest.fixture
+def client(db):
+    app = FastAPI()
+    app.include_router(users.router)
+    app.include_router(tasks.router)
+    app.dependency_overrides[database.get_db] = lambda: db
+    return TestClient(app)
+
+
+def register(client, **changes):
+    return client.post("/api/users", json=VALID | changes)
+
+
+def stored(db):
+    return list(db.execute(select(User).order_by(User.email)).scalars())
+
+
+def test_registering_stores_an_account_and_protects_the_password(client, db):
+    password = " Pass word " + "x" * 117
+    assert len(password) == 128
+
+    response = register(client, name="  Ana Rai ", email=" Ana@Example.COM ", password=password)
+    register(client, email="ben@example.com", password=password)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert set(body) == {"id", "name", "email", "created_at"}
+    assert (body["name"], body["email"]) == ("Ana Rai", "ana@example.com")
+
+    ana, ben = stored(db)
+    assert (str(ana.id), ana.name, ana.email) == (body["id"], "Ana Rai", "ana@example.com")
+    assert password not in ana.password_hash
+    assert ana.password_hash != ben.password_hash
+    assert verify_password(password, ana.password_hash)
+    assert not verify_password(password[:-1] + "y", ana.password_hash)
+    assert not verify_password(password.strip(), ana.password_hash)
+    # Otherwise a failed insert would print the hash into the logs.
+    assert database.engine.hide_parameters
