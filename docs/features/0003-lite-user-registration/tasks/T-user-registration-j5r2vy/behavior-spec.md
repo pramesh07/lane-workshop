@@ -33,6 +33,11 @@
 - When: registering the same email again
 - Then: 409, and the database reports no error, so its server log has no failed statement containing the new hash
 
+## B-6: AC-2 [behavior]: letter case is ignored for Greek sigma, which has two lower-case forms
+- Given: an account for ΟΣ@example.com
+- When: registering οσ@example.com or ος@example.com
+- Then: 409
+
 ## Smoke (no RED/GREEN cycle): AC-7 [e2e]: registration on the running app with PostgreSQL, including two simultaneous requests
 
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)

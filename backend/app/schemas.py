@@ -42,7 +42,9 @@ class TaskOut(TaskBase):
 def _valid_email(value: str) -> str:
     # Not EmailStr: that also accepts "Ana <ana@example.com>".
     try:
-        return validate_email(value, check_deliverability=False).normalized.lower()
+        email = validate_email(value, check_deliverability=False).normalized
+        # Greek sigma has two lower-case forms; use one so that case never matters.
+        return email.lower().replace("ς", "σ")
     except EmailNotValidError:
         # The library's own message can quote parts of what was sent.
         raise ValueError("Enter a valid email address") from None
