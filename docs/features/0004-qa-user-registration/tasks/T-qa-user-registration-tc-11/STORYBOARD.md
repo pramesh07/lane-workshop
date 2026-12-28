@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "46bee900fb1451146e8ad1ce829ab1b6092d0a4c835cfe5a47f1ade1f44cf701"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-11 — TC-11: Tasks still work without an account
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
