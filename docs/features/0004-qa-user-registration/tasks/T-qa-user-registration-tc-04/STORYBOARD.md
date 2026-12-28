@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "7dedd9bec37ec1695562a426007d57dd85c665d5d91b1d6432a6ac7ce3ac381e"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-04 — TC-04: Missing field is refused and named
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
