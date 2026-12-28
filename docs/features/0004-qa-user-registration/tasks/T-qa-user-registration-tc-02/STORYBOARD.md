@@ -1,3 +1,8 @@
+---
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-28"
+approved_sha256: "cd8b4ee7e5fe74c7df100d3ddf6640fc69ee1b0eb394350df2e3138c046da742"
+---
 # Exploration storyboard — Task T-qa-user-registration-tc-02 — TC-02: Same email cannot register twice
 > The frozen case (`snapshot-TSD.md`) walked once, step by step — a screenshot for every step
 > (UI), the request and response (API). QA signs
