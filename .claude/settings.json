@@ -20,6 +20,16 @@
             "timeout": 900
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lane wake",
+            "timeout": 86400,
+            "asyncRewake": true
+          }
+        ]
       }
     ]
   }
