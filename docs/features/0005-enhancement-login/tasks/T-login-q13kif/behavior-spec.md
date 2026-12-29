@@ -48,6 +48,11 @@
 - When: the app opens, and then the person presses Retry
 - Then: the message and Retry appear instead of the login screen or board, and no tasks are requested; Retry asks again and shows the board or the login screen according to the new answer
 
+## B-9: AC-2, AC-5 — the name and Log out stay available when the tasks cannot be loaded (found by the Critic)
+- Given: a logged-in person, and a server that fails to return the tasks
+- When: the board opens, and then the person presses Log out
+- Then: the error with Retry appears below a header with the name and Log out, without Export, New tasks or a task count; Log out returns to the login screen
+
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
 > Not standalone behaviors to drive. An invariant this task introduces is asserted in
 > the test of the behavior above that creates it (state which), at that behavior's RED —
