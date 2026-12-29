@@ -15,14 +15,18 @@ export function LoginScreen({ onLogIn }: LoginScreenProps) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setSubmitting(true)
     setError(null)
     try {
       await onLogIn({ email, password })
     } catch (err) {
       setError(errorMessage(err, "Failed to log in"))
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -62,7 +66,7 @@ export function LoginScreen({ onLogIn }: LoginScreenProps) {
                 {error}
               </p>
             )}
-            <Button type="submit">Log in</Button>
+            <Button type="submit" disabled={submitting}>Log in</Button>
           </form>
         </CardContent>
       </Card>

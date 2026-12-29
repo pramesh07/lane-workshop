@@ -29,9 +29,9 @@
 - Then: the message appears on the login screen, the typed email is kept, and no board is shown
 
 ## B-5: AC-4 — Log in cannot be pressed again while a login is in progress
-- Given:
-- When:
-- Then:
+- Given: a login has been sent and not yet answered
+- When: the person presses Log in again
+- Then: the button is disabled and no second login is sent; after a refusal it can be pressed again
 
 ## B-6: AC-2, AC-5 — Log out in the header returns to the login screen
 - Given:
