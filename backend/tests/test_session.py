@@ -257,3 +257,25 @@ def test_a_password_that_is_not_valid_text_is_refused(browser, email):
     assert response.status_code == 422
     assert [error["loc"] for error in response.json()["detail"]] == [["body", "password"]]
     assert "hunter2-secret" not in response.text
+
+
+def test_each_login_identifies_its_own_person(browser):
+    ben = {"name": "Ben", "email": "ben@example.com", "password": "battery staple"}
+    assert browser().post("/api/users", json=ben).status_code == 201
+    anas, bens = browser(), browser()
+    log_in(anas)
+    log_in(bens, email=ben["email"], password=ben["password"])
+
+    assert who(anas).json()["email"] == "ana@example.com"
+    assert who(bens).json()["email"] == "ben@example.com"
+
+
+def test_anyone_logging_in_deletes_everyones_expired_logins(browser, engine, clock):
+    ben = {"name": "Ben", "email": "ben@example.com", "password": "battery staple"}
+    assert browser().post("/api/users", json=ben).status_code == 201
+    log_in(browser())
+
+    clock.now += timedelta(hours=24)
+    log_in(browser(), email=ben["email"], password=ben["password"])
+
+    assert len(stored_logins(engine)) == 1
