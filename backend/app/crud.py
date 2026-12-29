@@ -3,7 +3,7 @@ import secrets
 import uuid
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -125,6 +125,7 @@ def create_login(db: Session, login_in: LoginIn, now: datetime) -> tuple[User, s
     if not verify_password(login_in.password, password_hash) or user is None:
         raise IncorrectLogin
 
+    db.execute(delete(Login).where(Login.created_at <= now - LOGIN_LIFETIME))
     token = secrets.token_urlsafe(32)
     db.add(Login(token_hash=_hash_token(token), user_id=user.id, created_at=now))
     db.commit()
