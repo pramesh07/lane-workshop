@@ -236,3 +236,22 @@ test("Retry shows the login screen when the server then says nobody is logged in
   expect(await logInButton()).toBeTruthy()
   expect(screen.queryByText("No connection")).toBeNull()
 })
+
+test("the name and Log out stay available when the tasks cannot be loaded", async () => {
+  server["GET /api/session"] = loggedIn
+  server["GET /api/tasks"] = refuse(500, "Tasks broke")
+  server["DELETE /api/session"] = () => Promise.resolve(new Response(null, { status: 204 }))
+  render(<App />)
+
+  expect(await screen.findByText("Tasks broke")).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy()
+  const board = within(await header())
+  expect(board.getByText(USER.name)).toBeTruthy()
+  expect(board.queryByText("0 tasks")).toBeNull()
+  expect(board.getAllByRole("button").map((button) => button.textContent?.trim())).toEqual([
+    "Log out",
+  ])
+
+  fireEvent.click(board.getByRole("button", { name: "Log out" }))
+  expect(await logInButton()).toBeTruthy()
+})
