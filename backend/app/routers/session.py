@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
@@ -10,7 +10,6 @@ from app.models import User
 from app.schemas import LoginIn, UserOut
 
 COOKIE_NAME = "todo_session"
-LOGIN_LIFETIME = timedelta(hours=24)
 
 router = APIRouter(prefix="/api/session", tags=["session"])
 
@@ -22,8 +21,9 @@ def get_now() -> datetime:
 def get_current_user(
     token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
     db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
 ) -> User:
-    user = crud.get_login_user(db, token) if token else None
+    user = crud.get_login_user(db, token, now) if token else None
     if user is None:
         raise HTTPException(status_code=401, detail="Not logged in")
     return user
@@ -43,7 +43,7 @@ def log_in(
     response.set_cookie(
         COOKIE_NAME,
         token,
-        max_age=int(LOGIN_LIFETIME.total_seconds()),
+        max_age=int(crud.LOGIN_LIFETIME.total_seconds()),
         httponly=True,
         samesite="lax",
     )

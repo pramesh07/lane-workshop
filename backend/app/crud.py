@@ -1,7 +1,7 @@
 import hashlib
 import secrets
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -95,6 +95,9 @@ def create_user(db: Session, user_in: UserCreate) -> User:
     return user
 
 
+LOGIN_LIFETIME = timedelta(hours=24)
+
+
 class IncorrectLogin(Exception):
     pass
 
@@ -129,6 +132,10 @@ def create_login(db: Session, login_in: LoginIn, now: datetime) -> tuple[User, s
     return user, token
 
 
-def get_login_user(db: Session, token: str) -> User | None:
-    stmt = select(User).join(Login).where(Login.token_hash == _hash_token(token))
+def get_login_user(db: Session, token: str, now: datetime) -> User | None:
+    stmt = (
+        select(User)
+        .join(Login)
+        .where(Login.token_hash == _hash_token(token), Login.created_at > now - LOGIN_LIFETIME)
+    )
     return db.execute(stmt).scalar_one_or_none()
