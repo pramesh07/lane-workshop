@@ -11,11 +11,12 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core"
-import { Download, LogOut, Plus, RefreshCw } from "lucide-react"
+import { Download, LogOut, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Column } from "@/components/column"
 import { DeleteTaskDialog } from "@/components/delete-task-dialog"
+import { LoadError } from "@/components/load-error"
 import { TaskCard } from "@/components/task-card"
 import { TaskDialog } from "@/components/task-dialog"
 import { useTasks } from "@/hooks/use-tasks"
@@ -172,14 +173,7 @@ export function Board({ user, onLogOut }: BoardProps) {
   }
 
   if (error) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-destructive text-sm">{error}</p>
-        <Button variant="outline" onClick={reload}>
-          <RefreshCw className="size-4" /> Retry
-        </Button>
-      </div>
-    )
+    return <LoadError message={error} onRetry={reload} />
   }
 
   return (

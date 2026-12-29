@@ -44,9 +44,9 @@
 - Then: an error toast shows the message, and the board stays open with its tasks and the name
 
 ## B-8: AC-6 — an unreachable server on opening shows an error with Retry, and Retry asks again
-- Given:
-- When:
-- Then:
+- Given: the server cannot be reached, or answers with an error other than "Not logged in"
+- When: the app opens, and then the person presses Retry
+- Then: the message and Retry appear instead of the login screen or board, and no tasks are requested; Retry asks again and shows the board or the login screen according to the new answer
 
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
 > Not standalone behaviors to drive. An invariant this task introduces is asserted in

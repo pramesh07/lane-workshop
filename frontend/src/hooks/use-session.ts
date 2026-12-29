@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 
-import { api } from "@/lib/api"
+import { api, ApiError } from "@/lib/api"
 import { errorMessage } from "@/lib/utils"
 import type { LoginInput, User } from "@/types"
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const loadSession = useCallback(async () => {
     try {
+      setLoading(true)
+      setError(null)
       setUser(await api.getSession())
-    } catch {
-      setUser(null)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) setUser(null)
+      else setError(errorMessage(err, "Failed to check who is logged in"))
     } finally {
       setLoading(false)
     }
@@ -36,5 +40,5 @@ export function useSession() {
     }
   }, [])
 
-  return { user, loading, logIn, logOut }
+  return { user, loading, error, logIn, logOut, reload: loadSession }
 }

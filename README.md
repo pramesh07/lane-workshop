@@ -44,6 +44,16 @@ cp .env.example .env
 npm run dev
 ```
 
+## Create an account
+
+The web app opens on a login screen. There is no registration screen, so create an account through the API (the password needs at least 8 characters):
+
+```bash
+curl -X POST http://localhost:8000/api/users \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "Asha Rai", "email": "asha@example.com", "password": "choose-a-password"}'
+```
+
 ## Run tests
 
 ```bash

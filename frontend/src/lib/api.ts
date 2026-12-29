@@ -2,6 +2,15 @@ import type { LoginInput, Task, TaskCreateInput, TaskStatus, TaskUpdateInput, Us
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
@@ -11,7 +20,7 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(body?.detail ?? `Request failed with status ${res.status}`)
+    throw new ApiError(body?.detail ?? `Request failed with status ${res.status}`, res.status)
   }
 
   return res
