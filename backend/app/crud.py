@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import Login, Task, TaskStatus, User
-from app.passwords import hash_password
+from app.passwords import hash_password, verify_password
 from app.schemas import LoginIn, TaskCreate, TaskMove, TaskUpdate, UserCreate
 
 
@@ -88,13 +88,25 @@ def create_user(db: Session, user_in: UserCreate) -> User:
     return user
 
 
+class IncorrectLogin(Exception):
+    pass
+
+
+# Checked when the email is unknown, so that the reply takes as long as for a wrong password.
+_UNKNOWN_USER_HASH = hash_password(secrets.token_urlsafe(32))
+
+
 def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def create_login(db: Session, login_in: LoginIn, now: datetime) -> tuple[User, str]:
     """Return the user and the secret that proves this login."""
-    user = db.execute(select(User).where(User.email == login_in.email)).scalar_one()
+    user = db.execute(select(User).where(User.email == login_in.email)).scalar_one_or_none()
+    password_hash = user.password_hash if user else _UNKNOWN_USER_HASH
+    if not verify_password(login_in.password, password_hash) or user is None:
+        raise IncorrectLogin
+
     token = secrets.token_urlsafe(32)
     db.add(Login(token_hash=_hash_token(token), user_id=user.id, created_at=now))
     db.commit()

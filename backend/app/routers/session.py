@@ -36,7 +36,10 @@ def log_in(
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
 ):
-    user, token = crud.create_login(db, login_in, now)
+    try:
+        user, token = crud.create_login(db, login_in, now)
+    except crud.IncorrectLogin:
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
     response.set_cookie(
         COOKIE_NAME,
         token,
