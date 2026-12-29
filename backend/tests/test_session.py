@@ -161,3 +161,19 @@ def test_email_case_and_outer_spaces_are_ignored_but_password_spaces_are_not(bro
 
     for password in [" correct horse", "correct horse "]:
         assert log_in(browser(), password=password).status_code == 401
+
+
+def test_a_login_ends_24_hours_after_it_was_made(browser, clock):
+    made = clock.now
+    ana = browser(cookie=log_in(browser()).cookies[COOKIE])
+
+    for hours in (1, 12, 23):
+        clock.now = made + timedelta(hours=hours)
+        assert who(ana).status_code == 200
+    clock.now = made + timedelta(hours=24) - timedelta(microseconds=1)
+    assert who(ana).status_code == 200
+
+    for after in (timedelta(0), timedelta(microseconds=1), timedelta(days=30)):
+        clock.now = made + timedelta(hours=24) + after
+        assert who(ana).status_code == 401
+        assert who(ana).json() == {"detail": "Not logged in"}
