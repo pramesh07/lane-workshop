@@ -16,6 +16,13 @@ const TASK: Task = {
   updated_at: "2026-01-02T03:04:05Z",
 }
 
+const USER = {
+  id: "u1",
+  name: "Asha Rai",
+  email: "asha@example.com",
+  created_at: "2026-01-01T00:00:00Z",
+}
+
 interface SavedFile {
   name: string
   content: Blob
@@ -25,9 +32,10 @@ let saved: SavedFile[]
 let tasks: Task[]
 let exportResponse: () => Promise<Response>
 
-/** The network is faked: the task list, and whatever the test says the export returns. */
+/** The network is faked: a logged-in person, the task list, and whatever the test says the export returns. */
 function fakeFetch(input: RequestInfo | URL): Promise<Response> {
   const { pathname } = new URL(String(input))
+  if (pathname === "/api/session") return Promise.resolve(Response.json(USER))
   if (pathname === "/api/tasks") return Promise.resolve(Response.json(tasks))
   if (pathname === "/api/tasks/export") return exportResponse()
   return Promise.reject(new Error(`unexpected request: ${pathname}`))
@@ -70,6 +78,7 @@ afterEach(() => {
 
 async function openBoard() {
   render(<App />)
+  await screen.findByRole("button", { name: /export/i })
   await waitFor(() => expect(screen.queryByText("Loading tasks…")).toBeNull())
 }
 

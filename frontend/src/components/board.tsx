@@ -11,17 +11,23 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core"
-import { Download, Plus, RefreshCw } from "lucide-react"
+import { Download, LogOut, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Column } from "@/components/column"
 import { DeleteTaskDialog } from "@/components/delete-task-dialog"
+import { LoadError } from "@/components/load-error"
 import { TaskCard } from "@/components/task-card"
 import { TaskDialog } from "@/components/task-dialog"
 import { useTasks } from "@/hooks/use-tasks"
-import { TASK_STATUSES, type Task, type TaskStatus } from "@/types"
+import { TASK_STATUSES, type Task, type TaskStatus, type User } from "@/types"
 
-export function Board() {
+interface BoardProps {
+  user: User
+  onLogOut: () => void
+}
+
+export function Board({ user, onLogOut }: BoardProps) {
   const {
     tasks,
     loading,
@@ -166,35 +172,49 @@ export function Board() {
     reload()
   }
 
+  const header = (
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3 sm:px-6">
+      <div>
+        <h1 className="text-lg font-semibold">TODO Board</h1>
+        {!error && (
+          <p className="text-muted-foreground text-xs">
+            {tasks.length} task{tasks.length === 1 ? "" : "s"}
+          </p>
+        )}
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className="text-muted-foreground max-w-60 truncate text-sm" title={user.name}>
+          {user.name}
+        </span>
+        {!error && (
+          <>
+            <Button variant="outline" onClick={exportTasks} disabled={exporting}>
+              <Download className="size-4" /> Export
+            </Button>
+            <Button onClick={() => openCreateDialog("todo")}>
+              <Plus className="size-4" /> New tasks
+            </Button>
+          </>
+        )}
+        <Button variant="ghost" onClick={onLogOut}>
+          <LogOut className="size-4" /> Log out
+        </Button>
+      </div>
+    </header>
+  )
+
   if (error) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-destructive text-sm">{error}</p>
-        <Button variant="outline" onClick={reload}>
-          <RefreshCw className="size-4" /> Retry
-        </Button>
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {header}
+        <LoadError message={error} onRetry={reload} />
       </div>
     )
   }
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
-        <div>
-          <h1 className="text-lg font-semibold">TODO Board</h1>
-          <p className="text-muted-foreground text-xs">
-            {tasks.length} task{tasks.length === 1 ? "" : "s"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={exportTasks} disabled={exporting}>
-            <Download className="size-4" /> Export
-          </Button>
-          <Button onClick={() => openCreateDialog("todo")}>
-            <Plus className="size-4" /> New tasks
-          </Button>
-        </div>
-      </header>
+      {header}
 
       <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 py-4 sm:px-6">
         {loading ? (

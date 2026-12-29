@@ -3,11 +3,8 @@ import { toast } from "sonner"
 
 import { api } from "@/lib/api"
 import { saveFile } from "@/lib/save-file"
+import { errorMessage } from "@/lib/utils"
 import type { Task, TaskCreateInput, TaskStatus, TaskUpdateInput } from "@/types"
-
-function errorMessage(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback
-}
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([])
