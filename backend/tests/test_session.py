@@ -191,3 +191,24 @@ def test_expired_logins_are_deleted_at_the_next_login(browser, engine, clock):
 
     assert len(stored_logins(engine)) == 2
     assert who(newer).status_code == 200
+
+
+def test_logging_out_ends_that_login_everywhere_and_no_other(browser, engine):
+    laptop, phone = browser(), browser()
+    copy = browser(cookie=log_in(laptop).cookies[COOKIE])
+    log_in(phone)
+    assert who(copy).status_code == 200
+
+    response = laptop.delete("/api/session")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert {"max-age=0", "path=/", "httponly", "samesite=lax"} <= cookie_attributes(response)
+    assert COOKIE not in laptop.cookies
+    assert who(laptop).status_code == 401
+    assert who(copy).status_code == 401
+    assert who(phone).status_code == 200
+
+    for stranger in (browser(), browser(cookie="made-up"), copy):
+        assert stranger.delete("/api/session").status_code == 204
+    assert len(stored_logins(engine)) == 1
