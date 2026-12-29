@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import App from "@/App"
@@ -142,4 +142,19 @@ test.each([
   expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe(email)
   expect(screen.queryByRole("banner")).toBeNull()
   expect(requestsTo("GET", "/api/tasks")).toHaveLength(0)
+})
+
+test("cannot be pressed again while a login is in progress", async () => {
+  let answer: (res: Response) => void = () => {}
+  server["POST /api/session"] = () => new Promise((resolve) => (answer = resolve))
+  render(<App />)
+
+  await logIn("asha@example.com", "wrong password")
+  expect((await logInButton()).disabled).toBe(true)
+  fireEvent.click(await logInButton())
+  expect(requestsTo("POST", "/api/session")).toHaveLength(1)
+
+  answer(Response.json({ detail: "Incorrect email or password" }, { status: 401 }))
+  await screen.findByRole("alert")
+  await waitFor(async () => expect((await logInButton()).disabled).toBe(false))
 })
