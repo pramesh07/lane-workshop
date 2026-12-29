@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import App from "@/App"
@@ -13,11 +13,20 @@ const TASK = {
   updated_at: "2026-01-02T03:04:05Z",
 }
 
+const USER = {
+  id: "u1",
+  name: "Asha Rai",
+  email: "asha@example.com",
+  created_at: "2026-01-01T00:00:00Z",
+}
+
 type Reply = () => Promise<Response>
 
 const refuse = (status: number, detail: string): Reply => {
   return () => Promise.resolve(Response.json({ detail }, { status }))
 }
+
+const loggedIn: Reply = () => Promise.resolve(Response.json(USER))
 
 /** The network is faked: each test says what the server answers to "METHOD /path". */
 let server: Record<string, Reply>
@@ -55,6 +64,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const header = () => screen.findByRole("banner")
+
 const logInButton = () => screen.findByRole<HTMLButtonElement>("button", { name: "Log in" })
 
 test("opening without a login shows the login screen and requests no tasks", async () => {
@@ -65,4 +76,15 @@ test("opening without a login shows the login screen and requests no tasks", asy
   expect(screen.getByLabelText<HTMLInputElement>("Password").type).toBe("password")
   expect(screen.queryByText(TASK.title)).toBeNull()
   expect(requestsTo("GET", "/api/tasks")).toHaveLength(0)
+})
+
+test("opening with a valid login goes straight to the board, with the person's name", async () => {
+  server["GET /api/session"] = loggedIn
+  render(<App />)
+
+  expect(within(await header()).getByText(USER.name)).toBeTruthy()
+  expect(await screen.findByText(TASK.title)).toBeTruthy()
+  expect(screen.queryByLabelText("Password")).toBeNull()
+  // Without this the browser leaves out the login cookie, as the API is on another port.
+  expect(requestsTo("GET", "/api/session")[0][1]?.credentials).toBe("include")
 })
