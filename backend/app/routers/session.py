@@ -5,6 +5,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.routers.users import PrivateInputRoute
@@ -48,6 +49,7 @@ def log_in(
         max_age=int(crud.LOGIN_LIFETIME.total_seconds()),
         httponly=True,
         samesite="lax",
+        secure=settings.session_cookie_secure,
     )
     return user
 
@@ -61,4 +63,6 @@ def read_current_login(user: User = Depends(get_current_user)):
 def log_out(response: Response, token: LoginCookie = None, db: Session = Depends(get_db)):
     if token:
         crud.delete_login(db, token)
-    response.delete_cookie(COOKIE_NAME, httponly=True, samesite="lax")
+    response.delete_cookie(
+        COOKIE_NAME, httponly=True, samesite="lax", secure=settings.session_cookie_secure
+    )

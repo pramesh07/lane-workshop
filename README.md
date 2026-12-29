@@ -63,3 +63,6 @@ cd frontend && npm test
 | PATCH  | `/api/tasks/{id}/move`    | Move a task (status + position) |
 | DELETE | `/api/tasks/{id}`         | Delete a task                  |
 | POST   | `/api/users`              | Register an account            |
+| POST   | `/api/session`            | Log in (sets a cookie that lasts 24 hours) |
+| GET    | `/api/session`            | Get the logged-in person       |
+| DELETE | `/api/session`            | Log out                        |
