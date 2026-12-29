@@ -177,3 +177,17 @@ def test_a_login_ends_24_hours_after_it_was_made(browser, clock):
         clock.now = made + timedelta(hours=24) + after
         assert who(ana).status_code == 401
         assert who(ana).json() == {"detail": "Not logged in"}
+
+
+def test_expired_logins_are_deleted_at_the_next_login(browser, engine, clock):
+    log_in(browser())
+    clock.now += timedelta(hours=1)
+    newer = browser(cookie=log_in(browser()).cookies[COOKIE])
+    assert len(stored_logins(engine)) == 2
+
+    # Exactly 24 hours after the first login.
+    clock.now += timedelta(hours=23)
+    log_in(browser())
+
+    assert len(stored_logins(engine)) == 2
+    assert who(newer).status_code == 200
