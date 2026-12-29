@@ -158,3 +158,17 @@ test("cannot be pressed again while a login is in progress", async () => {
   await screen.findByRole("alert")
   await waitFor(async () => expect((await logInButton()).disabled).toBe(false))
 })
+
+test("logging out from the header returns to the login screen", async () => {
+  server["GET /api/session"] = loggedIn
+  server["DELETE /api/session"] = () => Promise.resolve(new Response(null, { status: 204 }))
+  render(<App />)
+  await screen.findByText(TASK.title)
+
+  fireEvent.click(within(await header()).getByRole("button", { name: "Log out" }))
+
+  expect(await logInButton()).toBeTruthy()
+  expect(screen.queryByText(TASK.title)).toBeNull()
+  expect(screen.queryByText(USER.name)).toBeNull()
+  expect(requestsTo("DELETE", "/api/session")).toHaveLength(1)
+})
