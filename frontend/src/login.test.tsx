@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import App from "@/App"
@@ -68,6 +68,13 @@ const header = () => screen.findByRole("banner")
 
 const logInButton = () => screen.findByRole<HTMLButtonElement>("button", { name: "Log in" })
 
+async function logIn(email: string, password: string) {
+  const button = await logInButton()
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } })
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } })
+  fireEvent.click(button)
+}
+
 test("opening without a login shows the login screen and requests no tasks", async () => {
   render(<App />)
 
@@ -87,4 +94,21 @@ test("opening with a valid login goes straight to the board, with the person's n
   expect(screen.queryByLabelText("Password")).toBeNull()
   // Without this the browser leaves out the login cookie, as the API is on another port.
   expect(requestsTo("GET", "/api/session")[0][1]?.credentials).toBe("include")
+})
+
+test("logging in sends the typed details and shows the board with the person's name", async () => {
+  server["POST /api/session"] = loggedIn
+  render(<App />)
+
+  await logIn("asha@example.com", " correct horse ")
+
+  expect(within(await header()).getByText(USER.name)).toBeTruthy()
+  expect(await screen.findByText(TASK.title)).toBeTruthy()
+  expect(screen.queryByLabelText("Password")).toBeNull()
+  const logins = requestsTo("POST", "/api/session")
+  expect(logins).toHaveLength(1)
+  expect(JSON.parse(String(logins[0][1]?.body))).toEqual({
+    email: "asha@example.com",
+    password: " correct horse ",
+  })
 })
