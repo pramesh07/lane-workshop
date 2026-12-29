@@ -245,3 +245,15 @@ def test_the_cookie_is_secure_when_the_setting_is_on(browser, monkeypatch):
     client = browser()
     assert "secure" in cookie_attributes(log_in(client))
     assert "secure" in cookie_attributes(client.delete("/api/session"))
+
+
+@pytest.mark.parametrize("email", ["ana@example.com", "ben@example.com"])
+def test_a_password_that_is_not_valid_text_is_refused(browser, email):
+    # Half of a surrogate pair: allowed by JSON, but not a character.
+    body = f'{{"email": "{email}", "password": "hunter2-secret\\ud800"}}'
+
+    response = browser().post("/api/session", content=body)
+
+    assert response.status_code == 422
+    assert [error["loc"] for error in response.json()["detail"]] == [["body", "password"]]
+    assert "hunter2-secret" not in response.text
