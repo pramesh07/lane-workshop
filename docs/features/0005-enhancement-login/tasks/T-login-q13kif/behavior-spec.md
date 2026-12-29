@@ -39,9 +39,9 @@
 - Then: `DELETE /api/session` is sent, the login screen appears and no task is shown
 
 ## B-7: AC-5 — a failed logout shows an error toast and the board stays open
-- Given:
-- When:
-- Then:
+- Given: a logged-in person has the board open
+- When: they press Log out and the server answers with an error or cannot be reached
+- Then: an error toast shows the message, and the board stays open with its tasks and the name
 
 ## B-8: AC-6 — an unreachable server on opening shows an error with Retry, and Retry asks again
 - Given:

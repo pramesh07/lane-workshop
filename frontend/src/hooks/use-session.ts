@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
+import { toast } from "sonner"
 
 import { api } from "@/lib/api"
+import { errorMessage } from "@/lib/utils"
 import type { LoginInput, User } from "@/types"
 
 export function useSession() {
@@ -26,8 +28,12 @@ export function useSession() {
   }, [])
 
   const logOut = useCallback(async () => {
-    await api.logOut()
-    setUser(null)
+    try {
+      await api.logOut()
+      setUser(null)
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to log out"))
+    }
   }, [])
 
   return { user, loading, logIn, logOut }
