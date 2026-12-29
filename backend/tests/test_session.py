@@ -144,3 +144,20 @@ def test_an_unknown_email_costs_the_same_password_check(browser, monkeypatch):
 
     wrong_password, unknown_email = checks
     assert unknown_email == wrong_password
+
+
+def test_email_case_and_outer_spaces_are_ignored_but_password_spaces_are_not(browser):
+    assert browser().post(
+        "/api/users", json=ANA | {"name": "Os", "email": "ος@example.com"}
+    ).status_code == 201
+
+    for email in ["ANA@Example.COM", "  ana@example.com ", " Ana@example.com"]:
+        response = log_in(browser(), email=email)
+        assert response.status_code == 200
+        assert response.json()["email"] == "ana@example.com"
+    # Registration treats the two lower-case forms of sigma as the same letter.
+    for email in ["ΟΣ@example.com", "οσ@example.com", "ος@example.com"]:
+        assert log_in(browser(), email=email).status_code == 200
+
+    for password in [" correct horse", "correct horse "]:
+        assert log_in(browser(), password=password).status_code == 401
