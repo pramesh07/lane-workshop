@@ -112,3 +112,34 @@ test("logging in sends the typed details and shows the board with the person's n
     password: " correct horse ",
   })
 })
+
+test.each([
+  {
+    failure: "the details are wrong",
+    email: "asha@example.com",
+    reply: refuse(401, "Incorrect email or password"),
+    message: "Incorrect email or password",
+  },
+  {
+    failure: "the email has an invalid format",
+    email: "asha",
+    reply: refuse(401, "Incorrect email or password"),
+    message: "Incorrect email or password",
+  },
+  {
+    failure: "the server cannot be reached",
+    email: "asha@example.com",
+    reply: () => Promise.reject(new TypeError("Network down")),
+    message: "Network down",
+  },
+])("shows the message and keeps the typed email when $failure", async ({ email, reply, message }) => {
+  server["POST /api/session"] = reply
+  render(<App />)
+
+  await logIn(email, "wrong password")
+
+  expect((await screen.findByRole("alert")).textContent).toBe(message)
+  expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe(email)
+  expect(screen.queryByRole("banner")).toBeNull()
+  expect(requestsTo("GET", "/api/tasks")).toHaveLength(0)
+})
