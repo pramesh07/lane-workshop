@@ -197,3 +197,42 @@ test.each([
   expect(within(await header()).getByText(USER.name)).toBeTruthy()
   expect(screen.queryByLabelText("Password")).toBeNull()
 })
+
+test.each([
+  {
+    failure: "the server cannot be reached",
+    reply: () => Promise.reject(new TypeError("No connection")),
+    message: "No connection",
+  },
+  {
+    failure: "the server answers with an error",
+    reply: refuse(500, "Session broke"),
+    message: "Session broke",
+  },
+])("opening shows an error with Retry, which asks again, when $failure", async (failed) => {
+  server["GET /api/session"] = failed.reply
+  render(<App />)
+
+  const retry = await screen.findByRole("button", { name: "Retry" })
+  expect(screen.getByText(failed.message)).toBeTruthy()
+  expect(screen.queryByLabelText("Password")).toBeNull()
+  expect(requestsTo("GET", "/api/tasks")).toHaveLength(0)
+
+  server["GET /api/session"] = loggedIn
+  fireEvent.click(retry)
+
+  expect(await screen.findByText(TASK.title)).toBeTruthy()
+  expect(screen.queryByText(failed.message)).toBeNull()
+})
+
+test("Retry shows the login screen when the server then says nobody is logged in", async () => {
+  server["GET /api/session"] = () => Promise.reject(new TypeError("No connection"))
+  render(<App />)
+  const retry = await screen.findByRole("button", { name: "Retry" })
+
+  server["GET /api/session"] = refuse(401, "Not logged in")
+  fireEvent.click(retry)
+
+  expect(await logInButton()).toBeTruthy()
+  expect(screen.queryByText("No connection")).toBeNull()
+})
