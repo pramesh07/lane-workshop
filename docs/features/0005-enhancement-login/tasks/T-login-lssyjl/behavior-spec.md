@@ -48,6 +48,11 @@
 - When: logging in and logging out
 - Then: the cookie is marked Secure (B-1 covers the default, not Secure)
 
+## B-9: AC-6 [behavior]: a password that is not valid text is refused, not a server error (added after the Critic review)
+- Given: a registered account
+- When: logging in, with a known or unknown email, with a password containing half of a surrogate pair
+- Then: 422 naming the password, without repeating it
+
 ## Invariants & non-functional ACs (NOT RED→GREEN cycles)
 > An invariant this task introduces is asserted in the test of the behavior above that creates it.
 - AC-7 [invariant] — coverage: B-1 (stored cookie value, login reply), B-2 (refusals), B-7 (422 replies)

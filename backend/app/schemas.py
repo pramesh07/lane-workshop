@@ -78,4 +78,5 @@ class UserOut(BaseModel):
 class LoginIn(BaseModel):
     # Not checked here: a malformed email is refused like any other wrong detail.
     email: Annotated[str, StringConstraints(strip_whitespace=True)]
-    password: str
+    # A plain str would accept half of a surrogate pair, which cannot be hashed.
+    password: Annotated[str, StringConstraints(min_length=0)]

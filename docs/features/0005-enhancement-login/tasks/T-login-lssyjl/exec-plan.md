@@ -4,7 +4,7 @@ approved_at: "2026-12-29"
 # planned_behaviors — machine-read count of RED→GREEN cycles (B-N). Leave empty to let
 # lane infer from B-N labels below; SET it when an AC becomes a regression guard so
 # `lane next` knows the remaining count (frontmatter edits need no re-approval).
-planned_behaviors: "8"
+planned_behaviors: "9"
 approved_sha256: "1a66e458ac25a563bcc3fd33f54a76f17b7d963937d90236ff5ae9a02b7977ab"
 ---
 ## Exec Plan — Task T-login-lssyjl
