@@ -36,6 +36,8 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  logOut: () => request<void>("/api/session", { method: "DELETE" }),
+
   listTasks: () => request<Task[]>("/api/tasks"),
 
   exportTasks: async () => (await send("/api/tasks/export")).blob(),

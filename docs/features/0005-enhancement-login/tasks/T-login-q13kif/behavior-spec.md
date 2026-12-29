@@ -34,9 +34,9 @@
 - Then: the button is disabled and no second login is sent; after a refusal it can be pressed again
 
 ## B-6: AC-2, AC-5 — Log out in the header returns to the login screen
-- Given:
-- When:
-- Then:
+- Given: a logged-in person has the board open
+- When: they press Log out in the header
+- Then: `DELETE /api/session` is sent, the login screen appears and no task is shown
 
 ## B-7: AC-5 — a failed logout shows an error toast and the board stays open
 - Given:

@@ -11,7 +11,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core"
-import { Download, Plus, RefreshCw } from "lucide-react"
+import { Download, LogOut, Plus, RefreshCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Column } from "@/components/column"
@@ -23,9 +23,10 @@ import { TASK_STATUSES, type Task, type TaskStatus, type User } from "@/types"
 
 interface BoardProps {
   user: User
+  onLogOut: () => void
 }
 
-export function Board({ user }: BoardProps) {
+export function Board({ user, onLogOut }: BoardProps) {
   const {
     tasks,
     loading,
@@ -197,6 +198,9 @@ export function Board({ user }: BoardProps) {
           </Button>
           <Button onClick={() => openCreateDialog("todo")}>
             <Plus className="size-4" /> New tasks
+          </Button>
+          <Button variant="ghost" onClick={onLogOut}>
+            <LogOut className="size-4" /> Log out
           </Button>
         </div>
       </header>

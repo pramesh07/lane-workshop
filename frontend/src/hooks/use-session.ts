@@ -25,5 +25,10 @@ export function useSession() {
     setUser(await api.logIn(input))
   }, [])
 
-  return { user, loading, logIn }
+  const logOut = useCallback(async () => {
+    await api.logOut()
+    setUser(null)
+  }, [])
+
+  return { user, loading, logIn, logOut }
 }
