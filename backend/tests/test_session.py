@@ -100,3 +100,47 @@ def test_logging_in_gives_a_cookie_that_identifies_the_person(browser, engine):
     for stranger in (browser(), browser(cookie="made-up")):
         assert who(stranger).status_code == 401
         assert who(stranger).json() == {"detail": "Not logged in"}
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"password": "wrong horse"},
+        {"password": "Correct horse"},
+        {"password": ""},
+        {"password": "short-1"},
+        {"password": "long-1" * 30},
+        {"email": "ben@example.com"},
+        {"email": "not-an-email"},
+        {"email": ""},
+        {"email": "ana@example.com\x00"},
+    ],
+)
+def test_wrong_details_all_get_the_same_refusal(browser, engine, wrong):
+    client = browser()
+
+    response = log_in(client, **wrong)
+
+    assert response.status_code == 401
+    # Nothing else in the reply, so neither the password nor its stored form.
+    assert response.json() == {"detail": "Incorrect email or password"}
+    assert "set-cookie" not in response.headers
+    assert stored_logins(engine) == []
+    assert who(client).status_code == 401
+
+
+def test_an_unknown_email_costs_the_same_password_check(browser, monkeypatch):
+    checks = []
+    verify = argon2.PasswordHasher.verify
+
+    def recording_verify(self, hash, password):
+        checks.append(argon2.extract_parameters(hash))
+        return verify(self, hash, password)
+
+    monkeypatch.setattr(argon2.PasswordHasher, "verify", recording_verify)
+
+    log_in(browser(), password="wrong horse")
+    log_in(browser(), email="ben@example.com")
+
+    wrong_password, unknown_email = checks
+    assert unknown_email == wrong_password
