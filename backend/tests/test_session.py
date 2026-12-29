@@ -1,0 +1,102 @@
+import argon2
+import pytest
+from datetime import datetime, timedelta, timezone
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app.config import settings
+from app.database import Base, get_db
+from app.routers import session, users
+
+COOKIE = "todo_session"
+ANA = {"name": "Ana", "email": "ana@example.com", "password": "correct horse"}
+
+
+class Clock:
+    now = datetime(2026, 1, 5, 9, 30, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def clock():
+    return Clock()
+
+
+@pytest.fixture
+def engine():
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    return engine
+
+
+@pytest.fixture
+def browser(engine, clock):
+    """Open a new browser, optionally holding a login cookie. Ana is registered."""
+    app = FastAPI()
+    app.include_router(users.router)
+    app.include_router(session.router)
+
+    # A new database session per request, so that anything left uncommitted is lost.
+    def fresh_db():
+        with Session(engine) as db:
+            yield db
+
+    app.dependency_overrides[get_db] = fresh_db
+    app.dependency_overrides[session.get_now] = lambda: clock.now
+
+    def open_browser(cookie=None):
+        return TestClient(app, cookies={COOKIE: cookie} if cookie else None)
+
+    assert open_browser().post("/api/users", json=ANA).status_code == 201
+    return open_browser
+
+
+def log_in(client, **changes):
+    details = {"email": ANA["email"], "password": ANA["password"]}
+    return client.post("/api/session", json=details | changes)
+
+
+def who(client):
+    return client.get("/api/session")
+
+
+def stored_logins(engine):
+    with engine.connect() as connection:
+        return [tuple(row) for row in connection.execute(text("SELECT * FROM logins"))]
+
+
+def cookie_attributes(response):
+    [header] = response.headers.get_list("set-cookie")
+    return {part.strip().lower() for part in header.split(";")[1:]}
+
+
+def test_logging_in_gives_a_cookie_that_identifies_the_person(browser, engine):
+    ana = browser()
+
+    response = log_in(ana)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"id", "name", "email", "created_at"}
+    assert (body["name"], body["email"]) == ("Ana", "ana@example.com")
+    attributes = cookie_attributes(response)
+    assert {"httponly", "samesite=lax", "path=/", "max-age=86400"} <= attributes
+    assert "secure" not in attributes
+
+    assert who(ana).status_code == 200
+    assert who(ana).json() == body
+
+    first = response.cookies[COOKIE]
+    second = log_in(browser()).cookies[COOKIE]
+    assert first != second
+    assert len(stored_logins(engine)) == 2
+    for value in (first, second):
+        assert value not in str(stored_logins(engine))
+
+    for stranger in (browser(), browser(cookie="made-up")):
+        assert who(stranger).status_code == 401
+        assert who(stranger).json() == {"detail": "Not logged in"}
