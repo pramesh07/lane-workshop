@@ -172,3 +172,28 @@ test("logging out from the header returns to the login screen", async () => {
   expect(screen.queryByText(USER.name)).toBeNull()
   expect(requestsTo("DELETE", "/api/session")).toHaveLength(1)
 })
+
+test.each([
+  {
+    failure: "the server answers with an error",
+    reply: refuse(500, "Logout broke"),
+    message: "Logout broke",
+  },
+  {
+    failure: "the server cannot be reached",
+    reply: () => Promise.reject(new TypeError("Connection lost")),
+    message: "Connection lost",
+  },
+])("shows an error and keeps the board open when logging out fails: $failure", async (failed) => {
+  server["GET /api/session"] = loggedIn
+  server["DELETE /api/session"] = failed.reply
+  render(<App />)
+  await screen.findByText(TASK.title)
+
+  fireEvent.click(screen.getByRole("button", { name: "Log out" }))
+
+  expect(await screen.findByText(failed.message)).toBeTruthy()
+  expect(screen.getByText(TASK.title)).toBeTruthy()
+  expect(within(await header()).getByText(USER.name)).toBeTruthy()
+  expect(screen.queryByLabelText("Password")).toBeNull()
+})
