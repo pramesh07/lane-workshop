@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { useSession } from "@/hooks/use-session"
 
 function App() {
-  const { user, loading } = useSession()
+  const { user, loading, logIn } = useSession()
 
   return (
     <div className="flex h-svh flex-col">
@@ -15,7 +15,7 @@ function App() {
       ) : user ? (
         <Board user={user} />
       ) : (
-        <LoginScreen />
+        <LoginScreen onLogIn={logIn} />
       )}
       <Toaster />
     </div>

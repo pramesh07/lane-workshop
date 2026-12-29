@@ -1,4 +1,4 @@
-import type { Task, TaskCreateInput, TaskStatus, TaskUpdateInput, User } from "@/types"
+import type { LoginInput, Task, TaskCreateInput, TaskStatus, TaskUpdateInput, User } from "@/types"
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
@@ -29,6 +29,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getSession: () => request<User>("/api/session"),
+
+  logIn: (input: LoginInput) =>
+    request<User>("/api/session", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 
   listTasks: () => request<Task[]>("/api/tasks"),
 

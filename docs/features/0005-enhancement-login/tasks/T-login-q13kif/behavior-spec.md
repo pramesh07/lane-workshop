@@ -19,9 +19,9 @@
 - Then: the board appears with its tasks and the person's name in the header, without the login screen; the request asks the browser to send its cookie
 
 ## B-3: AC-2 — logging in sends the typed details and shows the board with the name
-- Given:
-- When:
-- Then:
+- Given: the login screen is open
+- When: the person types their email and password and presses Log in
+- Then: exactly those details are sent once to `POST /api/session`, and the board appears with the name from the reply
 
 ## B-4: AC-3 — a refused login shows the server's message and keeps the typed email
 - Given:

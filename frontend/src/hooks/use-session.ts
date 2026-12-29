@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 import { api } from "@/lib/api"
-import type { User } from "@/types"
+import type { LoginInput, User } from "@/types"
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null)
@@ -21,5 +21,9 @@ export function useSession() {
     loadSession()
   }, [loadSession])
 
-  return { user, loading }
+  const logIn = useCallback(async (input: LoginInput) => {
+    setUser(await api.logIn(input))
+  }, [])
+
+  return { user, loading, logIn }
 }
