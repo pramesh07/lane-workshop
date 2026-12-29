@@ -140,3 +140,8 @@ def get_login_user(db: Session, token: str, now: datetime) -> User | None:
         .where(Login.token_hash == _hash_token(token), Login.created_at > now - LOGIN_LIFETIME)
     )
     return db.execute(stmt).scalar_one_or_none()
+
+
+def delete_login(db: Session, token: str) -> None:
+    db.execute(delete(Login).where(Login.token_hash == _hash_token(token)))
+    db.commit()

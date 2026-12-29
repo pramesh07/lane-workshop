@@ -10,6 +10,7 @@ from app.models import User
 from app.schemas import LoginIn, UserOut
 
 COOKIE_NAME = "todo_session"
+LoginCookie = Annotated[str | None, Cookie(alias=COOKIE_NAME)]
 
 router = APIRouter(prefix="/api/session", tags=["session"])
 
@@ -19,7 +20,7 @@ def get_now() -> datetime:
 
 
 def get_current_user(
-    token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
+    token: LoginCookie = None,
     db: Session = Depends(get_db),
     now: datetime = Depends(get_now),
 ) -> User:
@@ -53,3 +54,10 @@ def log_in(
 @router.get("", response_model=UserOut)
 def read_current_login(user: User = Depends(get_current_user)):
     return user
+
+
+@router.delete("", status_code=204)
+def log_out(response: Response, token: LoginCookie = None, db: Session = Depends(get_db)):
+    if token:
+        crud.delete_login(db, token)
+    response.delete_cookie(COOKIE_NAME, httponly=True, samesite="lax")
