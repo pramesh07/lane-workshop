@@ -9,7 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.models import Login, Task, TaskStatus, User
 from app.passwords import hash_password, verify_password
-from app.schemas import LoginIn, TaskCreate, TaskMove, TaskUpdate, UserCreate
+from app.schemas import (
+    LoginIn,
+    TaskCreate,
+    TaskMove,
+    TaskUpdate,
+    UserCreate,
+    normalize_email,
+)
 
 
 def get_tasks(db: Session) -> list[Task]:
@@ -100,9 +107,17 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def _get_user_by_email(db: Session, email: str) -> User | None:
+    try:
+        stmt = select(User).where(User.email == normalize_email(email))
+    except ValueError:
+        return None
+    return db.execute(stmt).scalar_one_or_none()
+
+
 def create_login(db: Session, login_in: LoginIn, now: datetime) -> tuple[User, str]:
     """Return the user and the secret that proves this login."""
-    user = db.execute(select(User).where(User.email == login_in.email)).scalar_one_or_none()
+    user = _get_user_by_email(db, login_in.email)
     password_hash = user.password_hash if user else _UNKNOWN_USER_HASH
     if not verify_password(login_in.password, password_hash) or user is None:
         raise IncorrectLogin

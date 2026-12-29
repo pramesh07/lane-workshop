@@ -39,7 +39,7 @@ class TaskOut(TaskBase):
     updated_at: datetime
 
 
-def _valid_email(value: str) -> str:
+def normalize_email(value: str) -> str:
     # Not EmailStr: that also accepts "Ana <ana@example.com>".
     try:
         email = validate_email(value, check_deliverability=False).normalized
@@ -61,7 +61,7 @@ class UserCreate(BaseModel):
         ),
     ]
     email: Annotated[
-        str, StringConstraints(strip_whitespace=True), AfterValidator(_valid_email)
+        str, StringConstraints(strip_whitespace=True), AfterValidator(normalize_email)
     ]
     password: str = Field(min_length=8, max_length=128)
 
@@ -76,5 +76,6 @@ class UserOut(BaseModel):
 
 
 class LoginIn(BaseModel):
-    email: str
+    # Not checked here: a malformed email is refused like any other wrong detail.
+    email: Annotated[str, StringConstraints(strip_whitespace=True)]
     password: str
