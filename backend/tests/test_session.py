@@ -212,3 +212,26 @@ def test_logging_out_ends_that_login_everywhere_and_no_other(browser, engine):
     for stranger in (browser(), browser(cookie="made-up"), copy):
         assert stranger.delete("/api/session").status_code == 204
     assert len(stored_logins(engine)) == 1
+
+
+def test_malformed_input_names_the_field_and_never_repeats_what_was_submitted(browser):
+    secret = "hunter2-secret"
+    email = ANA["email"]
+    refused = [
+        ({"password": secret}, ["body", "email"]),
+        ({"email": email}, ["body", "password"]),
+        ({"email": None, "password": secret}, ["body", "email"]),
+        ({"email": [secret], "password": secret}, ["body", "email"]),
+        ({"email": email, "password": None}, ["body", "password"]),
+        ({"email": email, "password": [secret]}, ["body", "password"]),
+        ([secret], ["body"]),
+        (secret, ["body"]),
+    ]
+
+    for body, field in refused:
+        response = browser().post("/api/session", json=body)
+        assert response.status_code == 422
+        assert [error["loc"] for error in response.json()["detail"]] == [field]
+        assert secret not in response.text
+        assert email not in response.text
+        assert "set-cookie" not in response.headers
