@@ -1,22 +1,30 @@
 ---
-approved_by: ""
-approved_at: ""
+approved_by: "Pramesh Karmacharya"
+approved_at: "2026-12-29"
+approved_sha256: "70139ce8db4534f4c2313a09e5b66f3cce64c9c7adbae5edd24f179f174d8233"
 ---
-# TSD 0005 — <title>
+# TSD 0005 — Login and a protected board
 > Behavior + contracts ONLY. Never name the library/method/pattern (over-spec = defeats spec-first).
 > One section per PRD story. Critic anchors to this as the external executable spec.
 > Story IDs are S-0005.nn — the 0005 prefix is what resolves this folder (docs/features/0005-*/),
 > so the `## TSD S-0005.nn` header below must match the story ID exactly.
 
-<!-- Domain-neutral default rows — tailor this template in `.lane/templates/` to your stack
-     (web: DB / API / Frontend · pipeline: sources / transforms / sinks ·
-      CLI: commands / flags / output · library: public API / invariants). -->
-## TSD S-0005.01 — <title>  (PRD §S-0005.01)
+## TSD S-0005.01 — Log in and log out  (PRD §S-0005.01)
 | Aspect | Spec |
 |--------|------|
-| Interfaces | contracts this exposes/consumes — endpoints, CLI flags, function/SDK signatures, events, queues |
-| Data / State | persistent or in-memory state it touches — schemas, files, formats (empty if none) |
-| Behavior | the observable behavior delivered |
-| Access | who/what may invoke it (empty if N/A) |
-| Boundaries | external deps we DON'T own — network/external services, clock, randomness, filesystem. A *what* ("external mail provider"), not a library. Injected as ports; faked in unit/integration. (empty if none) |
-| Tests | unit (what logic) / integration (which flows) / smoke (critical path — **required when Boundaries non-empty**: exercises the real boundary in a realistic environment) |
+| Interfaces | `POST /api/session` takes JSON `email` and `password`. Success is 200 with the person's `id`, `name`, `email` and `created_at`, and sets the login cookie. `GET /api/session` returns 200 with the same four fields for the current login, or 401 `detail: "Not logged in"`. `DELETE /api/session` logs out and returns 204 with the cookie cleared; it returns 204 even when there is no valid login. The cookie is `todo_session`: HttpOnly, SameSite=Lax, Path `/`, lifetime 24 hours. It is also marked Secure when the new setting `SESSION_COOKIE_SECURE` is true (default false, because local development uses plain HTTP). The frontend API client is the only frontend code that calls these endpoints. |
+| Data / State | A new table of logins, each belonging to one user and recording when it was made. The cookie value is random and unguessable; the database holds only a one-way form of it, so a copy of the table cannot be used to log in. No existing table changes. Expired logins are deleted when anyone next logs in. |
+| Behavior | The email is matched by the same rules as registration: case and surrounding spaces are ignored. The password is compared exactly as typed, including spaces. A wrong password, an unknown email, an email in an invalid format, and a password of a length registration would not allow are all refused with 401 `detail: "Incorrect email or password"` and set no cookie. An unknown email in a valid format costs the same password-checking work as a wrong password, so response time does not give it away. A missing field or a value that is not text is 422 naming the field, without repeating submitted values. A login is valid until 24 hours after it was made and refused from that moment; use does not extend it. Each successful login is separate, and logging out ends only the one whose cookie was sent, including any copy of it. No reply contains the password or its stored form. **Web app:** on opening, it asks who is logged in and shows either the board or the login screen; if the server cannot be reached it shows an error with Retry. The login screen has Email, Password and a Log in button, which cannot be pressed again while a login is in progress. A refused login shows the server's message on the screen and keeps the typed email. The board header shows the person's name and a Log out button. Logging out returns to the login screen; if the logout request fails, an error toast appears and the board stays open. |
+| Access | Logging in, asking who is logged in, and logging out can be called by anyone who can reach the API. |
+| Boundaries | The database (users, logins), the clock (the 24-hour limit), randomness (the cookie value), and the browser's cookie storage. The web app and the API must be on the same site; different ports on `localhost` count as the same site. |
+| Tests | unit: the 24-hour limit just before, at, and after. integration: login success and each refusal; email case and spaces; who is logged in; logout ending a copied cookie but not a second login; cookie attributes with the setting on and off; no password, password hash or raw cookie value in replies or, for the cookie value, in the database; the login screen, refused login, header name and logout. smoke: against the running app with a real database, register through the API, log in through the browser, reload, and log out. |
+
+## TSD S-0005.02 — Only logged-in people can use the board  (PRD §S-0005.02)
+| Aspect | Spec |
+|--------|------|
+| Interfaces | Every endpoint under `/api/tasks`, including `GET /api/tasks/export`, requires a valid login cookie. Without one it returns 401 `detail: "Not logged in"`. Paths, inputs and successful replies are otherwise unchanged. |
+| Data / State | Reads logins. Tasks are not changed and are not linked to users. |
+| Behavior | A missing, unknown, expired or logged-out cookie is refused in the same way. The login is checked first: without one the reply is 401 whether or not the task exists and whether or not the input is valid, no task data is returned, and nothing is written. With a valid login every endpoint behaves as before, and every logged-in person sees and changes the same board. **Web app:** without a login it shows the login screen, never any tasks, and requests no tasks. If any board request (load, create, edit, move, delete or export) is refused with 401, the app returns to the login screen with the message "Please log in again" and stops showing tasks. Other failures are reported as they are today. |
+| Access | **Login required:** listing, creating, reading, editing, moving, deleting and exporting tasks. A valid login is one made with a registered email and its password, less than 24 hours old and not logged out. Every logged-in person has the same full access to every task, whoever created it, because there are no roles, owners or read-only users. Anyone without a valid login has no access to tasks at all, not even to read them. **No login required:** `POST /api/users`, so that a new person can create an account; `POST /api/session`, so that they can log in; `GET /api/session`, which tells a caller without a login only that they are not logged in; `DELETE /api/session`, so that logging out never fails because the login has already ended; and `GET /api/health`, so that monitoring can check the service, which reveals no task or user data. Because registration is open, anyone who can reach the API can create an account and then use the board. |
+| Boundaries | The database (logins, tasks), the clock (expiry), and the browser's cookie storage. |
+| Tests | integration: each task endpoint refused without a login, including for a missing task and invalid input, with stored tasks unchanged; each refused with an expired and a logged-out cookie; each working with a valid login; two people seeing the same board; registration, login and health open; the web app showing the login screen, and returning to it when a board request gets 401. Existing tests that use the board without a login are updated to log in first; what they check stays the same. smoke: against the running app with a real database holding existing tasks, confirm they are refused without a login, then log in and create, edit, move, export and delete a task. |
