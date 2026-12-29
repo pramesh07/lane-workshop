@@ -235,3 +235,13 @@ def test_malformed_input_names_the_field_and_never_repeats_what_was_submitted(br
         assert secret not in response.text
         assert email not in response.text
         assert "set-cookie" not in response.headers
+
+
+def test_the_cookie_is_secure_when_the_setting_is_on(browser, monkeypatch):
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", "true")
+    assert type(settings)().session_cookie_secure is True
+
+    monkeypatch.setattr(settings, "session_cookie_secure", True)
+    client = browser()
+    assert "secure" in cookie_attributes(log_in(client))
+    assert "secure" in cookie_attributes(client.delete("/api/session"))
