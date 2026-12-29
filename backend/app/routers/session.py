@@ -7,12 +7,13 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.database import get_db
 from app.models import User
+from app.routers.users import PrivateInputRoute
 from app.schemas import LoginIn, UserOut
 
 COOKIE_NAME = "todo_session"
 LoginCookie = Annotated[str | None, Cookie(alias=COOKIE_NAME)]
 
-router = APIRouter(prefix="/api/session", tags=["session"])
+router = APIRouter(prefix="/api/session", tags=["session"], route_class=PrivateInputRoute)
 
 
 def get_now() -> datetime:
