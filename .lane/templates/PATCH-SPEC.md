@@ -36,7 +36,7 @@ approved_at: ""
 
 ## Task <T-ID> — <short title>
 **Slice:** a complete observable behavior end-to-end + tests (full vertical)
-**Acceptance criteria:** (tag each: `behavior` | `invariant` | `non-functional` | `e2e`)
+**Acceptance criteria:** (tag each: `behavior` | `invariant` | `non-functional` | `e2e`; a property the behavior's own code gives, e.g. no mutation or an unknown input passing through, is `invariant`)
 - [ ] AC-1 [behavior]: <observable outcome through an interface that proves the fix>
 **Tests:** AC-1  ← ordered; first = tracer bullet
 <!-- exception: Tests: N/A — reason: config | scaffolding | spike | tooling — the opt-out is part of what you stamp.  Tests: refactor — <what stays green> for behaviour-preserving work (lane proves pass→pass) -->
@@ -49,4 +49,5 @@ approved_at: ""
 **Boundaries & mocks:** <what's FAKED vs REAL — empty if none>
 **Behaviors (TDD order):**
 - B-1: <the failing test that proves the bug/behavior, then the change that fixes it>
+<!-- one B-N per behavior that needs NEW code; assert invariants in the test of the B-N that creates them (alone they pass at RED and lane refuses them) -->
 **Open questions:** <MUST be resolved (or say "none") before the stamp>
