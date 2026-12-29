@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import tasks, users
+from app.routers import session, tasks, users
 
 Base.metadata.create_all(bind=engine)
 
@@ -19,6 +19,7 @@ app.add_middleware(
 
 app.include_router(tasks.router)
 app.include_router(users.router)
+app.include_router(session.router)
 
 
 @app.get("/api/health")

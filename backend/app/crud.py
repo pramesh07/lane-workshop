@@ -1,12 +1,15 @@
+import hashlib
+import secrets
 import uuid
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import Task, TaskStatus, User
+from app.models import Login, Task, TaskStatus, User
 from app.passwords import hash_password
-from app.schemas import TaskCreate, TaskMove, TaskUpdate, UserCreate
+from app.schemas import LoginIn, TaskCreate, TaskMove, TaskUpdate, UserCreate
 
 
 def get_tasks(db: Session) -> list[Task]:
@@ -83,3 +86,22 @@ def create_user(db: Session, user_in: UserCreate) -> User:
         raise EmailAlreadyRegistered
     db.refresh(user)
     return user
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_login(db: Session, login_in: LoginIn, now: datetime) -> tuple[User, str]:
+    """Return the user and the secret that proves this login."""
+    user = db.execute(select(User).where(User.email == login_in.email)).scalar_one()
+    token = secrets.token_urlsafe(32)
+    db.add(Login(token_hash=_hash_token(token), user_id=user.id, created_at=now))
+    db.commit()
+    db.refresh(user)
+    return user, token
+
+
+def get_login_user(db: Session, token: str) -> User | None:
+    stmt = select(User).join(Login).where(Login.token_hash == _hash_token(token))
+    return db.execute(stmt).scalar_one_or_none()

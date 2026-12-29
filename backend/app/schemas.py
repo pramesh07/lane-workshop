@@ -73,3 +73,8 @@ class UserOut(BaseModel):
     name: str
     email: str
     created_at: datetime
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str

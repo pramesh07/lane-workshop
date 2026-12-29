@@ -1,0 +1,52 @@
+from datetime import datetime, timedelta, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from sqlalchemy.orm import Session
+
+from app import crud
+from app.database import get_db
+from app.models import User
+from app.schemas import LoginIn, UserOut
+
+COOKIE_NAME = "todo_session"
+LOGIN_LIFETIME = timedelta(hours=24)
+
+router = APIRouter(prefix="/api/session", tags=["session"])
+
+
+def get_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def get_current_user(
+    token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
+    db: Session = Depends(get_db),
+) -> User:
+    user = crud.get_login_user(db, token) if token else None
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not logged in")
+    return user
+
+
+@router.post("", response_model=UserOut)
+def log_in(
+    login_in: LoginIn,
+    response: Response,
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+):
+    user, token = crud.create_login(db, login_in, now)
+    response.set_cookie(
+        COOKIE_NAME,
+        token,
+        max_age=int(LOGIN_LIFETIME.total_seconds()),
+        httponly=True,
+        samesite="lax",
+    )
+    return user
+
+
+@router.get("", response_model=UserOut)
+def read_current_login(user: User = Depends(get_current_user)):
+    return user
