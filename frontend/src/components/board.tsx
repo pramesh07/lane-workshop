@@ -178,15 +178,17 @@ export function Board({ user, onLogOut }: BoardProps) {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3 sm:px-6">
         <div>
           <h1 className="text-lg font-semibold">TODO Board</h1>
           <p className="text-muted-foreground text-xs">
             {tasks.length} task{tasks.length === 1 ? "" : "s"}
           </p>
         </div>
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="text-muted-foreground truncate text-sm">{user.name}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="text-muted-foreground max-w-60 truncate text-sm" title={user.name}>
+            {user.name}
+          </span>
           <Button variant="outline" onClick={exportTasks} disabled={exporting}>
             <Download className="size-4" /> Export
           </Button>
