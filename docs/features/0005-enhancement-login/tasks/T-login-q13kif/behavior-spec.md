@@ -14,9 +14,9 @@
 - Then: the login screen appears with Email, Password and Log in; no task is shown and the task list is never requested. The existing export tests, now opening the app logged in, still pass
 
 ## B-2: AC-2 — opening with a valid login goes straight to the board, with the person's name in the header
-- Given:
-- When:
-- Then:
+- Given: the browser holds a valid login
+- When: the app opens
+- Then: the board appears with its tasks and the person's name in the header, without the login screen; the request asks the browser to send its cookie
 
 ## B-3: AC-2 — logging in sends the typed details and shows the board with the name
 - Given:

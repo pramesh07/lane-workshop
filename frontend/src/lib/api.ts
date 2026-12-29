@@ -5,6 +5,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     ...init,
   })
 

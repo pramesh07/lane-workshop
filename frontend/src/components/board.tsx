@@ -19,9 +19,13 @@ import { DeleteTaskDialog } from "@/components/delete-task-dialog"
 import { TaskCard } from "@/components/task-card"
 import { TaskDialog } from "@/components/task-dialog"
 import { useTasks } from "@/hooks/use-tasks"
-import { TASK_STATUSES, type Task, type TaskStatus } from "@/types"
+import { TASK_STATUSES, type Task, type TaskStatus, type User } from "@/types"
 
-export function Board() {
+interface BoardProps {
+  user: User
+}
+
+export function Board({ user }: BoardProps) {
   const {
     tasks,
     loading,
@@ -186,7 +190,8 @@ export function Board() {
             {tasks.length} task{tasks.length === 1 ? "" : "s"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-muted-foreground truncate text-sm">{user.name}</span>
           <Button variant="outline" onClick={exportTasks} disabled={exporting}>
             <Download className="size-4" /> Export
           </Button>

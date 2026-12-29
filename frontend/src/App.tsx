@@ -13,7 +13,7 @@ function App() {
           Loading…
         </div>
       ) : user ? (
-        <Board />
+        <Board user={user} />
       ) : (
         <LoginScreen />
       )}
