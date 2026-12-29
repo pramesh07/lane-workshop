@@ -8,37 +8,42 @@
 > them). B-numbering is the Coordinator's, not fixed by AC count. Invariant /
 > non-functional ACs are not RED→GREEN cycles — any are listed in their own section.
 
-## B-1 (tracer bullet): AC-1 [behavior]: without a login, the app shows the login screen (Email, Password, Log in), shows no tasks and requests none
+## B-1 (tracer bullet): AC-1, AC-7 — opening without a login shows the login screen and requests no tasks
+- Given: the server says nobody is logged in
+- When: the app opens
+- Then: the login screen appears with Email, Password and Log in; no task is shown and the task list is never requested. The existing export tests, now opening the app logged in, still pass
+
+## B-2: AC-2 — opening with a valid login goes straight to the board, with the person's name in the header
 - Given:
 - When:
 - Then:
 
-## B-2: AC-2 [behavior]: logging in shows the board with the person's name and a Log out button in the header; opening the app with a valid login goes straight to the board
+## B-3: AC-2 — logging in sends the typed details and shows the board with the name
 - Given:
 - When:
 - Then:
 
-## B-3: AC-3 [behavior]: a refused login shows the server's message on the login screen and keeps the typed email
+## B-4: AC-3 — a refused login shows the server's message and keeps the typed email
 - Given:
 - When:
 - Then:
 
-## B-4: AC-4 [behavior]: the Log in button cannot be pressed again while a login is in progress
+## B-5: AC-4 — Log in cannot be pressed again while a login is in progress
 - Given:
 - When:
 - Then:
 
-## B-5: AC-5 [behavior]: logging out returns to the login screen; if the logout request fails, an error toast appears and the board stays open
+## B-6: AC-2, AC-5 — Log out in the header returns to the login screen
 - Given:
 - When:
 - Then:
 
-## B-6: AC-6 [behavior]: if the server cannot be reached when the app opens, an error with Retry appears, and Retry asks again
+## B-7: AC-5 — a failed logout shows an error toast and the board stays open
 - Given:
 - When:
 - Then:
 
-## B-7: AC-8 [e2e]: in the running app, a registered person logs in, sees their name, is still logged in after a reload, and logs out
+## B-8: AC-6 — an unreachable server on opening shows an error with Retry, and Retry asks again
 - Given:
 - When:
 - Then:
@@ -48,5 +53,5 @@
 > the test of the behavior above that creates it (state which), at that behavior's RED —
 > alone it would pass at RED. `lane red --regression` is only for one that held before
 > this task. Non-functional ACs are validated out-of-band (load test, etc.).
-- AC-7 [invariant]: existing board and export behavior is unchanged for a logged-in person; existing tests that open the app are updated only so that they start logged in — coverage:
-
+- AC-7 [invariant]: existing board and export behavior is unchanged for a logged-in person; existing tests that open the app are updated only so that they start logged in — coverage: the existing export tests, which open the app logged in from B-1 on.
+- AC-8 [e2e]: smoke check in a real browser against the running app; recorded in verification.

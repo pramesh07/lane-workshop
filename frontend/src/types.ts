@@ -25,6 +25,13 @@ export interface TaskUpdateInput {
   position?: number
 }
 
+export interface User {
+  id: string
+  name: string
+  email: string
+  created_at: string
+}
+
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "To Do",
   in_progress: "In Progress",
