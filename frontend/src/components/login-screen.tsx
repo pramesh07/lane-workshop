@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { errorMessage } from "@/lib/utils"
 import type { LoginInput } from "@/types"
 
 interface LoginScreenProps {
@@ -13,10 +14,16 @@ interface LoginScreenProps {
 export function LoginScreen({ onLogIn }: LoginScreenProps) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await onLogIn({ email, password })
+    setError(null)
+    try {
+      await onLogIn({ email, password })
+    } catch (err) {
+      setError(errorMessage(err, "Failed to log in"))
+    }
   }
 
   return (
@@ -28,7 +35,7 @@ export function LoginScreen({ onLogIn }: LoginScreenProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-4" onSubmit={handleSubmit}>
+          <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
             <div className="grid gap-2">
               <Label htmlFor="login-email">Email</Label>
               <Input
@@ -50,6 +57,11 @@ export function LoginScreen({ onLogIn }: LoginScreenProps) {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            {error && (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            )}
             <Button type="submit">Log in</Button>
           </form>
         </CardContent>

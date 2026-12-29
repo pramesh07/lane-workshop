@@ -24,9 +24,9 @@
 - Then: exactly those details are sent once to `POST /api/session`, and the board appears with the name from the reply
 
 ## B-4: AC-3 — a refused login shows the server's message and keeps the typed email
-- Given:
-- When:
-- Then:
+- Given: the login screen is open
+- When: a login is refused (also for an email in an invalid format), or the server cannot be reached
+- Then: the message appears on the login screen, the typed email is kept, and no board is shown
 
 ## B-5: AC-4 — Log in cannot be pressed again while a login is in progress
 - Given:
